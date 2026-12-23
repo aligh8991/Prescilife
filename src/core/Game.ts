@@ -1,6 +1,8 @@
 import { Application } from 'pixi.js';
 import { CONFIG, PALETTE } from './config';
-import { createTitleScene } from '../render/titleScene';
+import { DeviceGuard } from '../ui/DeviceGuard';
+import { TextureCache } from '../art/cache/TextureCache';
+import { createGalleryScene } from '../scenes/GalleryScene';
 
 export class Game {
   private app = new Application();
@@ -17,9 +19,12 @@ export class Game {
     });
     this.root.appendChild(this.app.canvas);
 
-    const title = createTitleScene(this.app);
-    this.app.stage.addChild(title.container);
-    this.app.ticker.add((ticker) => title.update(ticker.deltaMS));
-    window.addEventListener('resize', () => title.layout());
+    const guard = new DeviceGuard();
+    const scene = createGalleryScene(this.app, new TextureCache());
+    this.app.stage.addChild(scene.container);
+    this.app.ticker.add((ticker) => {
+      if (!guard.isBlocked()) scene.update(ticker.deltaMS);
+    });
+    window.addEventListener('resize', () => scene.layout());
   }
 }
