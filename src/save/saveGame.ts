@@ -20,11 +20,19 @@ export interface HomeLayout {
   nextId: number;
 }
 
+export interface ClockState {
+  day: number;
+  minutes: number;
+}
+
 export interface SaveData {
   version: 1;
   name: string;
   appearance: CharacterOpts;
   home: HomeLayout;
+  clock?: ClockState;
+  friendship?: Record<string, number>;
+  talked?: Record<string, number>;
   updatedAt: number;
 }
 
@@ -80,5 +88,14 @@ export function defaultHome(): HomeLayout {
 }
 
 export function createSave(name: string, appearance: CharacterOpts): SaveData {
-  return { version: 1, name, appearance, home: defaultHome(), updatedAt: Date.now() };
+  return {
+    version: 1,
+    name,
+    appearance,
+    home: defaultHome(),
+    clock: { day: 1, minutes: 8 * 60 },
+    friendship: {},
+    talked: {},
+    updatedAt: Date.now(),
+  };
 }

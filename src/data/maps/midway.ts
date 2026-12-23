@@ -29,6 +29,16 @@ export function createMidwayMap(): WorldMap {
     { kind: 'sign', tx: 28, ty: 7, solid: false },
     { kind: 'sign', tx: 6, ty: 18, solid: false },
     { kind: 'sign', tx: 29, ty: 18, solid: false },
+    { kind: 'stand', tx: 12, ty: 10, solid: true },
+    { kind: 'block', tx: 13, ty: 10, solid: true },
+    { kind: 'bench', tx: 3, ty: 16, solid: true },
+    { kind: 'block', tx: 4, ty: 16, solid: true },
+    { kind: 'bench', tx: 34, ty: 10, solid: true },
+    { kind: 'block', tx: 35, ty: 10, solid: true },
+    { kind: 'lamp', tx: 11, ty: 9, solid: true },
+    { kind: 'lamp', tx: 28, ty: 9, solid: true },
+    { kind: 'lamp', tx: 11, ty: 17, solid: true },
+    { kind: 'lamp', tx: 28, ty: 17, solid: true },
   ];
 
   return new WorldMap(W, H, tiles, props);

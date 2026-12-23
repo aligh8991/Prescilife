@@ -4,10 +4,9 @@ import type { CharacterTextures } from '../art/characters/frames';
 import { TILE_SIZE, type TileCoord, type WorldMap } from '../world/WorldMap';
 import { moveWithCollision } from './movement';
 
-const SPEED = 100;
-
 export class Player {
   readonly sprite: Sprite;
+  speed = 100;
   private path: TileCoord[] = [];
   private walkT = 0;
   private stuckT = 0;
@@ -27,6 +26,13 @@ export class Player {
     return { tx: Math.floor(this.x / TILE_SIZE), ty: Math.floor((this.y - 1) / TILE_SIZE) };
   }
 
+  place(x: number, y: number): void {
+    this.x = x;
+    this.y = y;
+    this.path = [];
+    this.sync(0);
+  }
+
   setPath(path: TileCoord[]): void {
     this.path = path.slice();
   }
@@ -44,18 +50,18 @@ export class Player {
     if (mag > 0.15) {
       this.path = [];
       const k = Math.min(1, mag) / mag;
-      vx = stick.x * k * SPEED;
-      vy = stick.y * k * SPEED;
+      vx = stick.x * k * this.speed;
+      vy = stick.y * k * this.speed;
     } else if (this.path.length > 0) {
       const w = this.path[0]!;
       const dx = w.tx * TILE_SIZE + TILE_SIZE / 2 - this.x;
       const dy = w.ty * TILE_SIZE + TILE_SIZE / 2 - this.y;
       const d = Math.hypot(dx, dy);
-      if (d < Math.max(2, SPEED * dt)) {
+      if (d < Math.max(2, this.speed * dt)) {
         this.path.shift();
       } else {
-        vx = (dx / d) * SPEED;
-        vy = (dy / d) * SPEED;
+        vx = (dx / d) * this.speed;
+        vy = (dy / d) * this.speed;
       }
     }
 

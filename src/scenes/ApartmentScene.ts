@@ -1,5 +1,6 @@
 import { Container, Graphics, Sprite, type FederatedPointerEvent } from 'pixi.js';
 import { PALETTE } from '../core/config';
+import { clockLabel, tickClock } from '../core/clock';
 import type { GameContext } from '../core/context';
 import type { Scene } from '../core/Scene';
 import { characterTextures } from '../art/characters/frames';
@@ -18,6 +19,7 @@ import { followCamera, pixelScale, screenToTile } from '../render/camera';
 import type { HomeItem } from '../save/saveGame';
 import { getSave, persist } from '../save/session';
 import { DecoratePanel } from '../ui/DecoratePanel';
+import { Hud } from '../ui/Hud';
 import { bakeGround } from '../world/groundRenderer';
 import { DOOR_TX, ROOM_H, buildRoomMap, canPlace, itemAt, roomMakers } from '../world/home';
 import { findPath } from '../world/pathfinding';
@@ -56,6 +58,7 @@ export function createApartmentScene(ctx: GameContext): Scene {
   );
   world.addChild(player.sprite);
 
+  const hud = new Hud();
   let decorating = false;
   let leaving = false;
   let placing: FurnitureKind | null = null;
@@ -222,6 +225,8 @@ export function createApartmentScene(ctx: GameContext): Scene {
 
   const update = (dtMs: number) => {
     if (decorating) return;
+    tickClock(dtMs);
+    hud.setTime(clockLabel());
     player.update(dtMs, map, controls.stick);
     const tile = player.tile();
     if (!leaving && map.kindAt(tile.tx, tile.ty) === 'door') {
@@ -233,6 +238,7 @@ export function createApartmentScene(ctx: GameContext): Scene {
   };
 
   rebuild();
+  hud.setTime(clockLabel());
   layout();
   return {
     container,
@@ -241,6 +247,8 @@ export function createApartmentScene(ctx: GameContext): Scene {
     destroy: () => {
       controls.destroy();
       panel.destroy();
+      hud.destroy();
+      persist();
     },
   };
 }

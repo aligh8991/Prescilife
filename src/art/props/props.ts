@@ -1,10 +1,10 @@
 import { PALETTE } from '../../core/config';
 import { mix } from '../palette/color';
-import { NEON, RAMPS, makeRamp } from '../palette/ramps';
+import { DEEP, NEON, RAMPS, makeRamp } from '../palette/ramps';
 import { PixelBuffer } from '../primitives/PixelBuffer';
 import { bloom } from '../primitives/bloom';
 import { createRng } from '../primitives/rng';
-import { shadeFill } from '../primitives/shade';
+import { bayer, shadeFill } from '../primitives/shade';
 
 const SCREEN_BG = 0x0b0820;
 
@@ -56,5 +56,56 @@ export function drawNeonSign(seed: number): PixelBuffer {
     for (const [ax, ay, bx, by] of segs) if (r.next() < 0.6) b.line(ax, ay, bx, by, color);
   }
   bloom(b, [PALETTE.magenta, PALETTE.cyan], PALETTE.magenta, bg, 2);
+  return b;
+}
+
+export function drawNoodleStand(seed: number): PixelBuffer {
+  const b = new PixelBuffer(64, 64);
+  const r = createRng(seed);
+  const a = r.pick([PALETTE.magenta, PALETTE.cyan] as const);
+  const c = a === PALETTE.magenta ? PALETTE.cyan : PALETTE.magenta;
+  b.rect(2, 38, 60, 24, shadeFill(RAMPS.metal));
+  b.rect(2, 38, 60, 3, mix(DEEP, a, 0.7));
+  b.rect(2, 58, 60, 2, mix(DEEP, c, 0.7));
+  b.rect(3, 20, 3, 18, RAMPS.metal[1]!);
+  b.rect(58, 20, 3, 18, RAMPS.metal[1]!);
+  for (let x = 0; x < 64; x += 8) {
+    b.rect(x, 6, 8, 14, shadeFill(makeRamp(((x / 8) & 1) === 0 ? a : c)));
+  }
+  b.rect(0, 20, 64, 2, mix(DEEP, a, 0.5));
+  for (const x of [14, 32, 50]) {
+    b.ellipse(x, 36, 6, 3, shadeFill(RAMPS.slab));
+    b.ellipse(x, 35, 4, 1.5, 0xffe45e);
+    for (let i = 0; i < 4; i++) b.set(x - 2 + i, 30 - (i % 2) * 2, mix(DEEP, 0xffffff, 0.6));
+  }
+  b.outline(DEEP);
+  return b;
+}
+
+export function drawBench(_seed: number): PixelBuffer {
+  const b = new PixelBuffer(64, 32);
+  b.rect(4, 2, 56, 9, shadeFill(makeRamp(0x6a4a3a)));
+  b.rect(4, 14, 56, 6, shadeFill(makeRamp(0x7a5a46)));
+  b.rect(6, 20, 4, 10, RAMPS.metal[1]!);
+  b.rect(54, 20, 4, 10, RAMPS.metal[1]!);
+  b.rect(6, 28, 52, 1, mix(DEEP, PALETTE.cyan, 0.6));
+  b.outline(DEEP);
+  return b;
+}
+
+export function drawStreetLamp(seed: number): PixelBuffer {
+  const b = new PixelBuffer(32, 64);
+  const color = createRng(seed).pick([PALETTE.magenta, PALETTE.cyan] as const);
+  b.rect(15, 14, 2, 46, RAMPS.metal[2]!);
+  b.rect(10, 58, 12, 5, shadeFill(RAMPS.metal));
+  b.rect(9, 6, 14, 8, shadeFill(makeRamp(color)));
+  b.rect(11, 7, 10, 2, mix(color, 0xffffff, 0.6));
+  b.outline(DEEP);
+  for (let y = 0; y < 64; y++) {
+    for (let x = 0; x < 32; x++) {
+      const d = Math.hypot((x + 0.5 - 16) / 15, (y + 0.5 - 12) / 12);
+      if (d <= 1 && b.get(x, y) === null && bayer(x, y) < (1 - d) * 0.55) b.set(x, y, mix(DEEP, color, 0.3));
+    }
+  }
   return b;
 }
