@@ -1,0 +1,90 @@
+.ui-btn {
+  border: 2px solid #19f0ff;
+  border-radius: 6px;
+  background: rgba(11, 8, 32, 0.8);
+  color: #19f0ff;
+  font: 13px monospace;
+  min-height: 34px;
+  padding: 4px 10px;
+}
+.ui-btn.primary { border-color: #ff2bd6; color: #ff2bd6; }
+.screen {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-family: monospace;
+  color: #19f0ff;
+  background: radial-gradient(circle at 50% 40%, #2a1060 0%, #0b0820 70%);
+}
+.title h1 { margin: 0; font-size: 42px; color: #ff2bd6; text-shadow: 0 0 14px #ff2bd6; }
+.title p { margin: 0; letter-spacing: 8px; }
+.slots { display: flex; gap: 16px; margin-top: 8px; }
+.slot {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 190px;
+  padding: 12px;
+  border: 2px solid #19f0ff;
+  border-radius: 8px;
+  background: rgba(18, 12, 50, 0.85);
+}
+.creator {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 6;
+  width: min(55vw, 440px);
+  display: flex;
+  flex-direction: column;
+  background: rgba(11, 8, 32, 0.92);
+  border-left: 2px solid #ff2bd6;
+  font-family: monospace;
+  color: #19f0ff;
+}
+.creator-body { flex: 1; overflow-y: auto; padding: 56px 12px 8px; }
+.creator-foot { display: flex; gap: 8px; padding: 8px 12px; }
+.creator input {
+  width: 140px;
+  background: #120c32;
+  color: #19f0ff;
+  border: 2px solid #19f0ff;
+  border-radius: 6px;
+  padding: 6px;
+  font: 14px monospace;
+}
+.row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 13px; }
+.stepper { display: flex; align-items: center; gap: 8px; }
+.swatches { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; max-width: 230px; }
+.swatch { width: 26px; height: 26px; min-height: 0; padding: 0; border-color: #3a3560; }
+.swatch.on { border-color: #ffffff; box-shadow: 0 0 6px #ff2bd6; }
+.deco-btn {
+  position: fixed;
+  top: max(8px, env(safe-area-inset-top));
+  left: max(8px, env(safe-area-inset-left));
+  z-index: 5;
+}
+.deco-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 96px;
+  z-index: 5;
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px 8px;
+  background: rgba(11, 8, 32, 0.94);
+  border-top: 2px solid #ff2bd6;
+  box-sizing: border-box;
+}
+.deco-bar.show { display: flex; }
+.deco-row { display: flex; gap: 6px; overflow-x: auto; white-space: nowrap; }
+.deco-status { font: 11px monospace; color: #19f0ff; height: 14px; }

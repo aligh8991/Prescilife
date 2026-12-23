@@ -1,7 +1,7 @@
 export const TILE_SIZE = 32;
 
-export type TileKind = 'asphalt' | 'pavement' | 'wall';
-export type PropKind = 'vending' | 'sign';
+export type TileKind = 'asphalt' | 'pavement' | 'wall' | 'door' | 'floor' | 'roomwall';
+export type PropKind = 'vending' | 'sign' | 'block';
 
 export interface TileCoord {
   tx: number;
@@ -42,7 +42,7 @@ export class WorldMap {
 
   isSolid(tx: number, ty: number): boolean {
     const kind = this.kindAt(tx, ty);
-    if (kind === null || kind === 'wall') return true;
+    if (kind === null || kind === 'wall' || kind === 'roomwall') return true;
     return this.solidProps.has(ty * this.width + tx);
   }
 }

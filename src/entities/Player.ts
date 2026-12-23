@@ -1,23 +1,26 @@
-import { Sprite, type Texture } from 'pixi.js';
+import { Sprite } from 'pixi.js';
+import type { Dir } from '../art/characters/character';
+import type { CharacterTextures } from '../art/characters/frames';
 import { TILE_SIZE, type TileCoord, type WorldMap } from '../world/WorldMap';
 import { moveWithCollision } from './movement';
 
-const SPEED = 80;
+const SPEED = 100;
 
 export class Player {
   readonly sprite: Sprite;
   private path: TileCoord[] = [];
   private walkT = 0;
   private stuckT = 0;
+  private dir: Dir = 'down';
 
   constructor(
-    texture: Texture,
+    private textures: CharacterTextures,
     public x: number,
     public y: number,
   ) {
-    this.sprite = new Sprite(texture);
+    this.sprite = new Sprite(textures('down', 0));
     this.sprite.anchor.set(0.5, 1);
-    this.sync();
+    this.sync(0);
   }
 
   tile(): TileCoord {
@@ -68,19 +71,20 @@ export class Player {
         this.path = [];
         this.stuckT = 0;
       }
+      this.dir = Math.abs(vx) > Math.abs(vy) ? (vx > 0 ? 'right' : 'left') : vy > 0 ? 'down' : 'up';
+      this.walkT += dt;
     } else {
       this.stuckT = 0;
+      this.walkT = 0;
     }
 
-    if (vx < -1) this.sprite.scale.x = -1;
-    else if (vx > 1) this.sprite.scale.x = 1;
-    this.walkT = wanted > 0 ? this.walkT + dt : 0;
-    this.sync();
+    const frame = wanted > 0 ? 1 + (Math.floor(this.walkT * 10) % 4) : 0;
+    this.sync(frame);
   }
 
-  private sync(): void {
-    const bob = this.walkT > 0 ? Math.abs(Math.sin(this.walkT * 12)) * 2 : 0;
-    this.sprite.position.set(Math.round(this.x), Math.round(this.y - bob));
+  private sync(frame: number): void {
+    this.sprite.texture = this.textures(this.dir, frame);
+    this.sprite.position.set(Math.round(this.x), Math.round(this.y));
     this.sprite.zIndex = this.y;
   }
 }

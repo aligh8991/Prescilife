@@ -1,15 +1,23 @@
 import { drawAsphalt, drawPavement, drawWallPanel } from '../art/tiles/tiles';
+import { drawDoor } from '../art/tiles/interior';
 import type { PixelBuffer } from '../art/primitives/PixelBuffer';
 import { TILE_SIZE, type TileKind, type WorldMap } from './WorldMap';
 
-const VARIANTS: Record<TileKind, number> = { asphalt: 4, pavement: 2, wall: 1 };
-const MAKERS: Record<TileKind, (seed: number) => PixelBuffer> = {
-  asphalt: drawAsphalt,
-  pavement: drawPavement,
-  wall: drawWallPanel,
+export interface TileMaker {
+  variants: number;
+  draw: (seed: number) => PixelBuffer;
+}
+
+export type TileMakers = Partial<Record<TileKind, TileMaker>>;
+
+export const STREET_MAKERS: TileMakers = {
+  asphalt: { variants: 4, draw: drawAsphalt },
+  pavement: { variants: 2, draw: drawPavement },
+  wall: { variants: 1, draw: drawWallPanel },
+  door: { variants: 1, draw: drawDoor },
 };
 
-export function bakeGround(map: WorldMap): HTMLCanvasElement {
+export function bakeGround(map: WorldMap, makers: TileMakers = STREET_MAKERS): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
   canvas.width = map.pixelWidth;
   canvas.height = map.pixelHeight;
@@ -21,11 +29,13 @@ export function bakeGround(map: WorldMap): HTMLCanvasElement {
     for (let tx = 0; tx < map.width; tx++) {
       const kind = map.kindAt(tx, ty);
       if (!kind) continue;
-      const variant = (((tx * 73856093) ^ (ty * 19349663)) >>> 0) % VARIANTS[kind];
+      const maker = makers[kind];
+      if (!maker) continue;
+      const variant = (((tx * 73856093) ^ (ty * 19349663)) >>> 0) % maker.variants;
       const key = `${kind}:${variant}`;
       let tile = tileCanvases.get(key);
       if (!tile) {
-        tile = MAKERS[kind](variant + 1).toCanvas();
+        tile = maker.draw(variant + 1).toCanvas();
         tileCanvases.set(key, tile);
       }
       ctx.drawImage(tile, tx * TILE_SIZE, ty * TILE_SIZE);

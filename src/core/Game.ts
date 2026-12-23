@@ -1,10 +1,15 @@
 import { Application } from 'pixi.js';
 import { CONFIG, PALETTE } from './config';
+import { SceneManager } from './SceneManager';
+import type { GameContext } from './context';
 import { DeviceGuard } from '../ui/DeviceGuard';
 import { SettingsPanel } from '../ui/SettingsPanel';
 import { TextureCache } from '../art/cache/TextureCache';
+import { createApartmentScene } from '../scenes/ApartmentScene';
+import { createCreatorScene } from '../scenes/CreatorScene';
 import { createGalleryScene } from '../scenes/GalleryScene';
 import { createGameScene } from '../scenes/GameScene';
+import { createTitleScene } from '../scenes/TitleScene';
 
 export class Game {
   private app = new Application();
@@ -21,16 +26,33 @@ export class Game {
     });
     this.root.appendChild(this.app.canvas);
 
+    const app = this.app;
     const guard = new DeviceGuard();
+    const scenes = new SceneManager(app);
     const cache = new TextureCache();
-    const gallery = new URLSearchParams(location.search).has('gallery');
-    const scene = gallery ? createGalleryScene(this.app, cache) : createGameScene(this.app, cache);
-    if (!gallery) new SettingsPanel();
+    new SettingsPanel();
 
-    this.app.stage.addChild(scene.container);
-    this.app.ticker.add((ticker) => {
-      if (!guard.isBlocked()) scene.update(ticker.deltaMS);
+    const ctx: GameContext = {
+      app,
+      cache,
+      scenes,
+      nav: {
+        title: () => scenes.go(createTitleScene(ctx)),
+        creator: (slot) => scenes.go(createCreatorScene(ctx, slot)),
+        apartment: () => scenes.go(createApartmentScene(ctx)),
+        street: () => scenes.go(createGameScene(ctx)),
+      },
+    };
+
+    if (new URLSearchParams(location.search).has('gallery')) {
+      scenes.go(createGalleryScene(app, cache));
+    } else {
+      ctx.nav.title();
+    }
+
+    app.ticker.add((ticker) => {
+      if (!guard.isBlocked()) scenes.update(ticker.deltaMS);
     });
-    window.addEventListener('resize', () => scene.layout());
+    window.addEventListener('resize', () => scenes.layout());
   }
 }

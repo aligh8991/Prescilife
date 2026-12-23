@@ -1,9 +1,15 @@
 import { PALETTE } from '../../core/config';
 import { mix } from '../palette/color';
-import { CLOTH_COLORS, HAIR_COLORS, RAMPS, SKIN_TONES, makeRamp } from '../palette/ramps';
+import { CLOTH_COLORS, DEEP, HAIR_COLORS, RAMPS, SKIN_TONES, makeRamp } from '../palette/ramps';
 import { PixelBuffer } from '../primitives/PixelBuffer';
 import { createRng } from '../primitives/rng';
 import { shadeFill } from '../primitives/shade';
+
+export type Dir = 'down' | 'up' | 'left' | 'right';
+export const DIRS: readonly Dir[] = ['down', 'right', 'up', 'left'];
+export const FRAME_COUNT = 5;
+export const HAIR_STYLE_COUNT = 5;
+export const JACKET_STYLE_COUNT = 3;
 
 export interface CharacterOpts {
   skin: number;
@@ -12,7 +18,9 @@ export interface CharacterOpts {
   pants: number;
   accent: number;
   cyberEye: boolean;
-  hairStyle: 0 | 1 | 2;
+  cyberArm: boolean;
+  hairStyle: number;
+  jacketStyle: number;
 }
 
 export function randomCharacter(seed: number): CharacterOpts {
@@ -24,48 +32,153 @@ export function randomCharacter(seed: number): CharacterOpts {
     pants: r.pick(CLOTH_COLORS),
     accent: r.pick([PALETTE.magenta, PALETTE.cyan] as const),
     cyberEye: r.next() < 0.5,
-    hairStyle: r.pick([0, 1, 2] as const),
+    cyberArm: r.next() < 0.3,
+    hairStyle: r.int(HAIR_STYLE_COUNT),
+    jacketStyle: r.int(JACKET_STYLE_COUNT),
   };
 }
 
-export function drawCharacter(o: CharacterOpts): PixelBuffer {
-  const b = new PixelBuffer(32, 48);
-  const skinR = makeRamp(o.skin);
-  const sk = shadeFill(skinR);
-  const hr = shadeFill(makeRamp(o.hair));
-  const jk = shadeFill(makeRamp(o.jacket));
-  const pn = shadeFill(makeRamp(o.pants));
-  const bt = shadeFill(RAMPS.metal);
-  const eye = 0x0b0820;
+type Shade = ReturnType<typeof shadeFill>;
 
-  b.rect(11, 31, 5, 13, pn);
-  b.rect(17, 31, 5, 13, pn);
-  b.rect(10, 43, 6, 4, bt);
-  b.rect(17, 43, 6, 4, bt);
-  b.rect(9, 18, 14, 15, jk);
-  b.rect(9, 18, 14, 1, o.accent);
-  for (let y = 19; y < 33; y++) b.set(15, y, o.accent);
-  b.rect(5, 19, 4, 13, jk);
-  b.rect(23, 19, 4, 13, jk);
-  b.ellipse(7, 33, 2, 2, sk);
-  b.ellipse(25, 33, 2, 2, sk);
-  b.rect(14, 16, 4, 3, skinR[1]!);
-  b.ellipse(16, 10, 6, 7, sk);
+interface Ctx {
+  b: PixelBuffer;
+  o: CharacterOpts;
+  phase: number;
+  by: number;
+  skinR: number[];
+  sk: Shade;
+  hr: Shade;
+  hrAccent: Shade;
+  jk: Shade;
+  sleeve: Shade;
+  sleeveDark: Shade;
+  pn: Shade;
+  pnDark: Shade;
+  bt: Shade;
+  metal: Shade;
+}
 
-  if (o.hairStyle === 2) {
-    b.rect(15, 0, 3, 9, shadeFill(makeRamp(o.accent)));
-  } else {
-    b.ellipse(16, 6, 7, 5, hr);
-    if (o.hairStyle === 1) {
-      b.rect(9, 8, 3, 10, hr);
-      b.rect(21, 8, 3, 10, hr);
+const EYE = 0x0b0820;
+
+function mirrorX(src: PixelBuffer): PixelBuffer {
+  const out = new PixelBuffer(src.width, src.height);
+  for (let y = 0; y < src.height; y++) {
+    for (let x = 0; x < src.width; x++) {
+      out.data[y * src.width + (src.width - 1 - x)] = src.data[y * src.width + x]!;
     }
   }
+  return out;
+}
 
-  b.rect(12, 12, 2, 2, eye);
-  b.rect(19, 12, 2, 2, o.cyberEye ? o.accent : eye);
-  if (o.cyberEye) b.set(21, 12, mix(skinR[2]!, o.accent, 0.5));
-  b.rect(15, 15, 3, 1, skinR[1]!);
-  b.outline(RAMPS.dark);
-  return b;
+function hairFront(c: Ctx, back: boolean): void {
+  const { b, o, by } = c;
+  const style = o.hairStyle;
+  if (style === 2) {
+    b.rect(15, by, 3, back ? 14 : 9, c.hrAccent);
+    return;
+  }
+  if (back) b.ellipse(16, 10 + by, style === 3 ? 6.2 : 6.8, style === 3 ? 6 : 7.6, c.hr);
+  else if (style === 3) b.ellipse(16, 5 + by, 6, 3.5, c.hr);
+  else b.ellipse(16, 6 + by, 7, 5, c.hr);
+  if (style === 1) {
+    if (back) b.rect(9, 8 + by, 14, 12, c.hr);
+    else {
+      b.rect(9, 8 + by, 3, 10, c.hr);
+      b.rect(21, 8 + by, 3, 10, c.hr);
+    }
+  }
+  if (style === 4) for (const x of [10, 14, 18, 21]) b.rect(x, 1 + by, 2, 4, c.hr);
+}
+
+function drawFront(c: Ctx, back: boolean): void {
+  const { b, o, phase, by, skinR } = c;
+  const liftL = phase > 0 ? 2 : 0;
+  const liftR = phase < 0 ? 2 : 0;
+  b.rect(11, 31 + by, 5, 13 - by - liftL, c.pn);
+  b.rect(17, 31 + by, 5, 13 - by - liftR, c.pn);
+  b.rect(10, 43 - liftL, 6, 4, c.bt);
+  b.rect(17, 43 - liftR, 6, 4, c.bt);
+  b.rect(9, 18 + by, 14, 15, c.jk);
+  if (o.jacketStyle === 2) {
+    b.rect(9, 33 + by, 6, 7, c.jk);
+    b.rect(17, 33 + by, 6, 7, c.jk);
+  }
+  b.rect(9, 18 + by, 14, 1, o.accent);
+  if (!back) for (let y = 19; y < 33; y++) b.set(15, y + by, o.accent);
+
+  const swing = phase * 2;
+  b.rect(5, 19 + by + swing, 4, 13, o.cyberArm ? c.metal : c.sleeve);
+  b.rect(23, 19 + by - swing, 4, 13, c.sleeve);
+  if (o.cyberArm) for (let y = 21; y < 31; y++) b.set(6, y + by + swing, o.accent);
+  b.ellipse(7, 33 + by + swing, 2, 2, o.cyberArm ? c.metal : c.sk);
+  b.ellipse(25, 33 + by - swing, 2, 2, c.sk);
+
+  b.rect(14, 16 + by, 4, 3, skinR[1]!);
+  b.ellipse(16, 10 + by, 6, 7, c.sk);
+  hairFront(c, back);
+  if (!back) {
+    b.rect(12, 12 + by, 2, 2, EYE);
+    b.rect(19, 12 + by, 2, 2, o.cyberEye ? o.accent : EYE);
+    if (o.cyberEye) b.set(21, 12 + by, mix(skinR[2]!, o.accent, 0.5));
+    b.rect(15, 15 + by, 3, 1, skinR[1]!);
+  }
+}
+
+function drawSide(c: Ctx): void {
+  const { b, o, phase, by, skinR } = c;
+  const s = phase * 3;
+  b.rect(14 - s, 31 + by, 5, 13 - by, c.pnDark);
+  b.rect(14 - s, 43, 7, 4, c.bt);
+  b.rect(14 + s, 19 + by, 4, 12, c.sleeveDark);
+  b.rect(11, 18 + by, 10, 15, c.jk);
+  if (o.jacketStyle === 2) b.rect(11, 33 + by, 10, 7, c.jk);
+  b.rect(11, 18 + by, 10, 1, o.accent);
+  b.rect(14 + s, 31 + by, 5, 13 - by, c.pn);
+  b.rect(14 + s, 43, 7, 4, c.bt);
+  b.rect(14 - s, 19 + by, 4, 13, o.cyberArm ? c.metal : c.sleeve);
+  if (o.cyberArm) for (let y = 21; y < 31; y++) b.set(15 - s, y + by, o.accent);
+  b.ellipse(16 - s, 33 + by, 2, 2, o.cyberArm ? c.metal : c.sk);
+
+  b.rect(14, 16 + by, 4, 3, skinR[1]!);
+  b.ellipse(16, 10 + by, 6, 7, c.sk);
+  const style = o.hairStyle;
+  if (style === 2) b.rect(13, by, 3, 9, c.hrAccent);
+  else if (style === 3) b.ellipse(15, 5 + by, 6, 3.5, c.hr);
+  else b.ellipse(15, 6 + by, 7, 5, c.hr);
+  if (style === 1) b.rect(8, 8 + by, 5, 11, c.hr);
+  if (style === 4) for (const x of [9, 12, 15, 18]) b.rect(x, 1 + by, 2, 4, c.hr);
+  b.rect(19, 12 + by, 2, 2, o.cyberEye ? o.accent : EYE);
+  b.set(22, 13 + by, skinR[2]!);
+  b.set(20, 15 + by, skinR[1]!);
+}
+
+export function drawCharacter(o: CharacterOpts, dir: Dir = 'down', frame = 0): PixelBuffer {
+  if (dir === 'left') return mirrorX(drawCharacter(o, 'right', frame));
+  const phase = frame === 0 ? 0 : ([1, 0, -1, 0][frame - 1] ?? 0);
+  const by = frame === 1 || frame === 3 ? 1 : 0;
+  const skinR = makeRamp(o.skin);
+  const sk = shadeFill(skinR);
+  const jk = shadeFill(makeRamp(o.jacket));
+  const jkDark = shadeFill(makeRamp(mix(o.jacket, DEEP, 0.4)));
+  const ctx: Ctx = {
+    b: new PixelBuffer(32, 48),
+    o,
+    phase,
+    by,
+    skinR,
+    sk,
+    hr: shadeFill(makeRamp(o.hair)),
+    hrAccent: shadeFill(makeRamp(o.accent)),
+    jk,
+    sleeve: o.jacketStyle === 1 ? sk : jk,
+    sleeveDark: o.jacketStyle === 1 ? shadeFill(makeRamp(mix(o.skin, DEEP, 0.4))) : jkDark,
+    pn: shadeFill(makeRamp(o.pants)),
+    pnDark: shadeFill(makeRamp(mix(o.pants, DEEP, 0.4))),
+    bt: shadeFill(RAMPS.metal),
+    metal: shadeFill(RAMPS.metal),
+  };
+  if (dir === 'right') drawSide(ctx);
+  else drawFront(ctx, dir === 'up');
+  ctx.b.outline(RAMPS.dark);
+  return ctx.b;
 }

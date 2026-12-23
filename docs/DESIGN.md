@@ -6,15 +6,19 @@
 - Stack: TypeScript, Vite, PixiJS 8. Everything drawn procedurally and baked to cached textures.
 - Tile 32px; characters 32x48 to 32x64; multi-tile props.
 - Display: mobile only, landscape only, fullscreen button. Portrait shows a rotate overlay; desktop shows a mobile-only notice (append ?desktop to the URL to bypass while developing). Append ?gallery to view the art gallery.
-- Controls: joystick and tap-to-move (A* pathfinding), toggle in the settings panel (saved in localStorage). 2 save slots planned. SFX first, music later.
-- Camera: integer device-pixel scale, about 10 tiles visible vertically, clamped to map bounds.
+- Controls: joystick and tap-to-move (A* pathfinding), toggle in the settings panel (saved in localStorage).
+- Saves: 2 slots in localStorage (name, appearance, home layout). Title screen handles new/continue/delete.
+- Characters: 4 directions x 5 frames (idle + 4 walk), layered and parametric (hair, skin, jacket style, pants, accent, cyber eye/arm).
+- Home: 12x9 room, furniture catalog (bed, desk, couch, lamp, plant, fridge, rug, poster), recolorable, movable, floor style and tints. Door leads to the Midway street; the street has a matching door.
+- Camera: integer device-pixel scale, clamped to map bounds.
 - Original setting with Cyberpunk-style vibe; no copied names.
 
-## Vertical slice (Midway Plaza)
-Creator, customizable apartment, one street, ~5 NPCs, one hacking mini-game, two gig types, one combat encounter, day/night, saves, settings.
-
 ## Milestones
-1 Scaffold (done) | 2 Art foundation (done) | 3 World and movement (this) | 4 Home and creator | 5 Street and NPCs | 6 Gameplay | 7 Polish
+1 Scaffold (done) | 2 Art foundation (done) | 3 World and movement (done) | 4 Home and creator (this) | 5 Street and NPCs | 6 Gameplay | 7 Polish
+
+## Later
+- Much more tile and prop variety (street and interiors).
+- More customization: body types, faces, outfits, cyberware, house layouts.
 
 ## Conventions
-One folder, one responsibility. Systems communicate through an event bus and typed interfaces. Content lives in data files.
+One folder, one responsibility. Scenes get a GameContext and navigate through ctx.nav. Content lives in data files.

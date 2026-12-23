@@ -18,6 +18,7 @@ export function createMidwayMap(): WorldMap {
   fill(25, 1, 13, 8, 'wall');
   fill(2, 18, 13, 7, 'wall');
   fill(25, 18, 13, 7, 'wall');
+  fill(8, 8, 2, 1, 'door');
 
   const props: PropPlacement[] = [
     { kind: 'vending', tx: 16, ty: 10, solid: true },
