@@ -5,9 +5,13 @@ export class TextureCache {
   private map = new Map<string, Texture>();
 
   get(key: string, make: () => PixelBuffer): Texture {
+    return this.getFromCanvas(key, () => make().toCanvas());
+  }
+
+  getFromCanvas(key: string, make: () => HTMLCanvasElement): Texture {
     let tex = this.map.get(key);
     if (!tex) {
-      tex = Texture.from(make().toCanvas());
+      tex = Texture.from(make());
       tex.source.scaleMode = 'nearest';
       this.map.set(key, tex);
     }
