@@ -8,6 +8,8 @@
   padding: 4px 10px;
 }
 .ui-btn.primary { border-color: #ff2bd6; color: #ff2bd6; }
+.ui-btn.tab { border-color: #3a3560; }
+.ui-btn.tab.on { border-color: #ff2bd6; color: #ff2bd6; box-shadow: 0 0 6px #ff2bd6; }
 .screen {
   position: fixed;
   inset: 0;
@@ -87,6 +89,8 @@
 }
 .deco-bar.show { display: flex; }
 .deco-row { display: flex; gap: 6px; overflow-x: auto; white-space: nowrap; }
+.deco-head { align-items: center; }
+.deco-spacer { flex: 1; }
 .deco-status { font: 11px monospace; color: #19f0ff; height: 14px; }
 .hud-clock {
   position: fixed;

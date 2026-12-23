@@ -12,26 +12,59 @@ export interface DecorateHandlers {
   onWallColor(): void;
 }
 
+type Tab = 'furniture' | 'decor' | 'room';
+
+const TABS: Array<[Tab, string]> = [
+  ['furniture', 'Furniture'],
+  ['decor', 'Decor'],
+  ['room', 'Room'],
+];
+
 export class DecoratePanel {
   private toggleBtn: HTMLButtonElement;
   private bar = div('deco-bar');
   private status = div('deco-status');
+  private content = div('deco-row');
+  private tab: Tab = 'furniture';
+  private tabButtons = new Map<Tab, HTMLButtonElement>();
 
   constructor(private h: DecorateHandlers) {
     this.toggleBtn = btn('Decorate', () => this.setOpen(true), 'deco-btn');
-    const catalog = div('deco-row');
-    for (const kind of FURNITURE_KINDS) catalog.append(btn(FURNITURE[kind].label, () => h.onPick(kind)));
-    const actions = div('deco-row');
-    actions.append(
-      btn('Color', () => h.onColor()),
-      btn('Remove', () => h.onRemove()),
-      btn('Floor', () => h.onFloorStyle()),
-      btn('Floor tint', () => h.onFloorColor()),
-      btn('Wall tint', () => h.onWallColor()),
-      btn('Done', () => this.setOpen(false)),
+    const head = div('deco-row deco-head');
+    for (const [tab, label] of TABS) {
+      const b = btn(label, () => {
+        this.tab = tab;
+        this.renderTab();
+      }, 'tab');
+      this.tabButtons.set(tab, b);
+      head.append(b);
+    }
+    head.append(
+      div('deco-spacer'),
+      btn('Color', () => this.h.onColor()),
+      btn('Remove', () => this.h.onRemove()),
+      btn('Done', () => this.setOpen(false), 'primary'),
     );
-    this.bar.append(this.status, catalog, actions);
+    this.bar.append(this.status, head, this.content);
     document.body.append(this.toggleBtn, this.bar);
+    this.renderTab();
+  }
+
+  private renderTab(): void {
+    for (const [tab, b] of this.tabButtons) b.classList.toggle('on', tab === this.tab);
+    this.content.replaceChildren();
+    if (this.tab === 'room') {
+      this.content.append(
+        btn('Floor style', () => this.h.onFloorStyle()),
+        btn('Floor tint', () => this.h.onFloorColor()),
+        btn('Wall tint', () => this.h.onWallColor()),
+      );
+      return;
+    }
+    for (const kind of FURNITURE_KINDS) {
+      if (FURNITURE[kind].category !== this.tab) continue;
+      this.content.append(btn(FURNITURE[kind].label, () => this.h.onPick(kind)));
+    }
   }
 
   private setOpen(open: boolean): void {

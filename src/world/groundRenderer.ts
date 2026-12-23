@@ -1,5 +1,6 @@
-import { drawAsphalt, drawPavement, drawWallPanel } from '../art/tiles/tiles';
+import { drawAsphaltFancy, drawPavementFancy } from '../art/tiles/street';
 import { drawDoor } from '../art/tiles/interior';
+import { drawWallPanel } from '../art/tiles/tiles';
 import type { PixelBuffer } from '../art/primitives/PixelBuffer';
 import { TILE_SIZE, type TileKind, type WorldMap } from './WorldMap';
 
@@ -11,13 +12,17 @@ export interface TileMaker {
 export type TileMakers = Partial<Record<TileKind, TileMaker>>;
 
 export const STREET_MAKERS: TileMakers = {
-  asphalt: { variants: 4, draw: drawAsphalt },
-  pavement: { variants: 2, draw: drawPavement },
+  asphalt: { variants: 12, draw: drawAsphaltFancy },
+  pavement: { variants: 10, draw: drawPavementFancy },
   wall: { variants: 1, draw: drawWallPanel },
   door: { variants: 1, draw: drawDoor },
 };
 
-export function bakeGround(map: WorldMap, makers: TileMakers = STREET_MAKERS): HTMLCanvasElement {
+export function bakeGround(
+  map: WorldMap,
+  makers: TileMakers = STREET_MAKERS,
+  decorate?: (ctx: CanvasRenderingContext2D) => void,
+): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
   canvas.width = map.pixelWidth;
   canvas.height = map.pixelHeight;
@@ -41,5 +46,6 @@ export function bakeGround(map: WorldMap, makers: TileMakers = STREET_MAKERS): H
       ctx.drawImage(tile, tx * TILE_SIZE, ty * TILE_SIZE);
     }
   }
+  decorate?.(ctx);
   return canvas;
 }

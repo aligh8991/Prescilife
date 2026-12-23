@@ -3,12 +3,15 @@ import { PALETTE } from '../core/config';
 import { clockDay, clockHour, clockLabel, tickClock } from '../core/clock';
 import type { GameContext } from '../core/context';
 import type { Scene } from '../core/Scene';
+import { drawBuilding } from '../art/buildings/building';
 import { characterTextures } from '../art/characters/frames';
 import type { PixelBuffer } from '../art/primitives/PixelBuffer';
-import { drawBench, drawNeonSign, drawNoodleStand, drawStreetLamp, drawVendingMachine } from '../art/props/props';
-import { createMidwayMap } from '../data/maps/midway';
+import { drawBench, drawNoodleStand, drawStreetLamp, drawVendingMachine } from '../art/props/props';
+import { drawCar, drawCrates, drawFountain, drawTrash } from '../art/props/streetProps';
 import { DEFAULT_APPEARANCE } from '../data/appearance';
+import { MIDWAY_MANHOLES, MIDWAY_ROADS, createMidway } from '../data/maps/midway';
 import { NPCS, type DialogueChoice } from '../data/npcs';
+import { PROP_FOOT } from '../data/props';
 import { Npc } from '../entities/Npc';
 import { Player } from '../entities/Player';
 import { Controls } from '../input/Controls';
@@ -17,8 +20,9 @@ import { addFriendship, friendship, markTalked } from '../save/progress';
 import { persist, trySave } from '../save/session';
 import { DialogueBox } from '../ui/DialogueBox';
 import { Hud } from '../ui/Hud';
-import { bakeGround } from '../world/groundRenderer';
+import { STREET_MAKERS, bakeGround } from '../world/groundRenderer';
 import { findPath } from '../world/pathfinding';
+import { decorateStreet } from '../world/streetDecor';
 import { TILE_SIZE, type PropKind } from '../world/WorldMap';
 
 const VISIBLE_TILES_HIGH = 10;
@@ -29,11 +33,43 @@ const TALL: Partial<Record<PropKind, (seed: number) => PixelBuffer>> = {
   stand: drawNoodleStand,
   bench: drawBench,
   lamp: drawStreetLamp,
+  fountain: drawFountain,
+  car: drawCar,
+  trash: drawTrash,
+  crates: drawCrates,
 };
+
+const CABLES: Array<[number, number, number, number, number]> = [
+  [480, 190, 736, 205, 16],
+  [480, 700, 736, 712, 14],
+  [480, 1250, 736, 1262, 14],
+  [1824, 190, 2048, 204, 16],
+  [1824, 700, 2048, 714, 14],
+  [1824, 1250, 2048, 1262, 14],
+  [1152, 210, 1408, 226, 18],
+];
+
+function drawCables(g: Graphics): void {
+  const steps = 24;
+  for (const [x1, y1, x2, y2, sag] of CABLES) {
+    g.moveTo(x1, y1);
+    for (let i = 1; i <= steps; i++) {
+      const t = i / steps;
+      g.lineTo(x1 + (x2 - x1) * t, y1 + (y2 - y1) * t + sag * 4 * t * (1 - t));
+    }
+    g.stroke({ width: 1.5, color: 0x07041a, alpha: 0.9 });
+    for (let i = 3; i < steps; i += 6) {
+      const t = i / steps;
+      g.circle(x1 + (x2 - x1) * t, y1 + (y2 - y1) * t + sag * 4 * t * (1 - t), 1.8).fill({
+        color: i % 12 === 3 ? PALETTE.magenta : PALETTE.cyan,
+      });
+    }
+  }
+}
 
 export function createGameScene(ctx: GameContext): Scene {
   const { app, cache } = ctx;
-  const map = createMidwayMap();
+  const { map, buildings } = createMidway();
   const container = new Container();
   container.eventMode = 'static';
   container.hitArea = app.screen;
@@ -43,29 +79,45 @@ export function createGameScene(ctx: GameContext): Scene {
   const ui = new Container();
   container.addChild(world, ui);
 
-  const ground = new Sprite(cache.getFromCanvas('ground:midway', () => bakeGround(map)));
+  const ground = new Sprite(
+    cache.getFromCanvas('ground:midway:v2', () =>
+      bakeGround(map, STREET_MAKERS, (g2d) => decorateStreet(g2d, map, MIDWAY_ROADS, MIDWAY_MANHOLES)),
+    ),
+  );
   ground.zIndex = -1000;
   world.addChild(ground);
 
-  for (const p of map.props) {
-    const seed = p.tx * 31 + p.ty;
-    const draw = TALL[p.kind];
-    if (draw) {
-      const sp = new Sprite(cache.get(`${p.kind}:${seed}`, () => draw(seed)));
-      sp.anchor.set(0, 1);
-      sp.position.set(p.tx * TILE_SIZE, (p.ty + 1) * TILE_SIZE);
-      sp.zIndex = (p.ty + 1) * TILE_SIZE;
-      world.addChild(sp);
-    } else if (p.kind === 'sign') {
-      const sp = new Sprite(cache.get(`sign:${seed}`, () => drawNeonSign(seed)));
-      sp.position.set(p.tx * TILE_SIZE, p.ty * TILE_SIZE);
-      sp.zIndex = -500;
-      world.addChild(sp);
-    }
+  for (const bd of buildings) {
+    const seed = bd.tx * 7 + bd.ty * 13;
+    const sp = new Sprite(
+      cache.get(`bld:${bd.kind}:${bd.w}x${bd.h}:${seed}`, () =>
+        drawBuilding({ kind: bd.kind, w: bd.w, h: bd.h, seed, doorTx: bd.doorTx }),
+      ),
+    );
+    sp.position.set(bd.tx * TILE_SIZE, bd.ty * TILE_SIZE);
+    sp.zIndex = (bd.ty + bd.h) * TILE_SIZE;
+    world.addChild(sp);
   }
 
+  for (const p of map.props) {
+    const draw = TALL[p.kind];
+    if (!draw) continue;
+    const seed = p.tx * 31 + p.ty;
+    const fh = PROP_FOOT[p.kind]?.h ?? 1;
+    const sp = new Sprite(cache.get(`${p.kind}:${seed}`, () => draw(seed)));
+    sp.anchor.set(0, 1);
+    sp.position.set(p.tx * TILE_SIZE, (p.ty + fh) * TILE_SIZE);
+    sp.zIndex = (p.ty + fh) * TILE_SIZE;
+    world.addChild(sp);
+  }
+
+  const cables = new Graphics();
+  drawCables(cables);
+  cables.zIndex = 8500;
+  world.addChild(cables);
+
   const appearance = trySave()?.appearance ?? DEFAULT_APPEARANCE;
-  const player = new Player(characterTextures(cache, appearance), 9 * TILE_SIZE, 9 * TILE_SIZE + TILE_SIZE / 2);
+  const player = new Player(characterTextures(cache, appearance), 6 * TILE_SIZE, 25 * TILE_SIZE + TILE_SIZE / 2);
   world.addChild(player.sprite);
 
   const npcs = NPCS.map((def) => new Npc(def, characterTextures(cache, def.appearance)));

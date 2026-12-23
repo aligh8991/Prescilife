@@ -37,7 +37,7 @@ const kira: NpcDef = {
   name: 'Kira',
   role: 'Noodle vendor',
   appearance: { skin: 0xd9a47c, hair: PALETTE.magenta, jacket: 0x5a1f4f, pants: 0x1b1030, accent: PALETTE.cyan, cyberEye: false, cyberArm: false, hairStyle: 1, jacketStyle: 1 },
-  schedule: [{ from: 6, to: 23, spot: t(12, 9) }],
+  schedule: [{ from: 6, to: 23, spot: t(28, 19) }],
   start: (hour, f) => (f === 0 ? 'intro' : hour >= 18 ? 'evening' : 'day'),
   dialogue: {
     intro: {
@@ -48,7 +48,7 @@ const kira: NpcDef = {
       ],
     },
     advice: {
-      text: 'Word of advice: Midway is friendly, Lowlight is not, and the Drain will eat you alive. Rook, the fixer on the east side, pays cash for quiet work.',
+      text: 'Word of advice: Midway is friendly, Lowlight is not, and the Drain will eat you alive. Rook, the fixer, works the plaza and the east side. He pays cash for quiet work.',
       choices: [{ label: 'Thanks, Kira.', next: 'bye' }],
     },
     bye: { text: 'Come back hungry.' },
@@ -76,8 +76,8 @@ const rook: NpcDef = {
   role: 'Fixer',
   appearance: { skin: 0x8a553a, hair: 0x1b1030, jacket: 0x3a3a3f, pants: 0x2a2f5a, accent: 0xffe45e, cyberEye: true, cyberArm: true, hairStyle: 3, jacketStyle: 2 },
   schedule: [
-    { from: 9, to: 18, spot: t(31, 10) },
-    { from: 18, to: 2, spot: t(27, 17) },
+    { from: 9, to: 18, spot: t(50, 21) },
+    { from: 18, to: 2, spot: t(68, 26) },
   ],
   start: (hour, f) => (f === 0 ? 'intro' : hour >= 18 || hour < 6 ? 'night' : 'day'),
   dialogue: {
@@ -102,7 +102,7 @@ const rook: NpcDef = {
       choices: [{ label: 'Understood.', next: 'bye', friendship: 1 }],
     },
     night: {
-      text: 'After dark the south side gets interesting. Watch your back near the vending machines.',
+      text: 'After dark the arcade strip gets interesting. Watch your back near the vending machines.',
       choices: [{ label: 'Noted.', next: 'bye' }],
     },
   },
@@ -113,7 +113,7 @@ const mox: NpcDef = {
   name: 'Doc Mox',
   role: 'Ripperdoc',
   appearance: { skin: 0xe8d8f0, hair: 0xe8e0c8, jacket: 0xd8d4ee, pants: 0x1f4a55, accent: 0x3dff9a, cyberEye: true, cyberArm: false, hairStyle: 4, jacketStyle: 2 },
-  schedule: [{ from: 10, to: 20, spot: t(33, 17) }],
+  schedule: [{ from: 10, to: 20, spot: t(75, 26) }],
   start: (_hour, f) => (f === 0 ? 'intro' : 'day'),
   dialogue: {
     intro: {
@@ -140,7 +140,7 @@ const juno: NpcDef = {
   name: 'Juno',
   role: 'Courier',
   appearance: { skin: 0xb67a56, hair: PALETTE.cyan, jacket: 0x1f4a55, pants: 0x3a3a3f, accent: PALETTE.magenta, cyberEye: false, cyberArm: true, hairStyle: 2, jacketStyle: 0 },
-  schedule: [{ from: 7, to: 22, spot: t(3, 13), patrol: [t(3, 13), t(36, 13), t(36, 14), t(3, 14)] }],
+  schedule: [{ from: 7, to: 22, spot: t(3, 28), patrol: [t(3, 28), t(76, 28), t(76, 29), t(3, 29)] }],
   start: (_hour, f) => (f === 0 ? 'intro' : 'day'),
   dialogue: {
     intro: {
@@ -150,7 +150,7 @@ const juno: NpcDef = {
         { label: 'Go, go.', next: 'bye' },
       ],
     },
-    tips: { text: 'Learn the street grid. Sidewalks are safe, the road is fast, and the vending machines never give change.' },
+    tips: { text: 'Learn the street grid. Sidewalks are safe, the avenue is fast, and the vending machines never give change.' },
     bye: { text: 'Catch you on the next lap.' },
     day: {
       text: 'Three drops left today. Rain makes the neon pretty and my boots wet.',
@@ -164,7 +164,7 @@ const vex: NpcDef = {
   name: 'Vex',
   role: 'Hacker kid',
   appearance: { skin: 0xf1c9a5, hair: 0x9b5cff, jacket: 0x2a2f5a, pants: 0x1b1030, accent: 0x3dff9a, cyberEye: true, cyberArm: false, hairStyle: 4, jacketStyle: 1 },
-  schedule: [{ from: 14, to: 3, spot: t(5, 16) }],
+  schedule: [{ from: 14, to: 3, spot: t(5, 44) }],
   start: (_hour, f) => (f === 0 ? 'intro' : 'day'),
   dialogue: {
     intro: {

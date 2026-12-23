@@ -1,7 +1,17 @@
 export const TILE_SIZE = 32;
 
 export type TileKind = 'asphalt' | 'pavement' | 'wall' | 'door' | 'floor' | 'roomwall';
-export type PropKind = 'vending' | 'sign' | 'block' | 'stand' | 'bench' | 'lamp';
+export type PropKind =
+  | 'vending'
+  | 'sign'
+  | 'block'
+  | 'stand'
+  | 'bench'
+  | 'lamp'
+  | 'fountain'
+  | 'car'
+  | 'trash'
+  | 'crates';
 
 export interface TileCoord {
   tx: number;
