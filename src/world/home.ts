@@ -1,4 +1,4 @@
-import { drawCityWindow, drawDoor, drawRoomFloor, drawRoomWall } from '../art/tiles/interior';
+import { drawCityWindow, drawDoor, drawRoomFloor, drawRoomWall, drawWallPiece } from '../art/tiles/interior';
 import { FURNITURE, type FurnitureKind } from '../data/furniture';
 import type { HomeItem, HomeLayout } from '../save/saveGame';
 import type { TileMakers } from './groundRenderer';
@@ -33,16 +33,34 @@ export function buildRoomMap(home: HomeLayout): WorldMap {
 }
 
 export function roomMakers(home: HomeLayout): TileMakers {
-  const wallStyle = home.wallStyle ?? 0;
   return {
     floor: { variants: 2, draw: (seed) => drawRoomFloor(home.floorStyle, home.floorColor, seed) },
-    roomwall: { variants: 1, draw: (seed) => drawRoomWall(home.wallColor, seed, wallStyle) },
+    roomwall: { variants: 1, draw: (seed) => drawRoomWall(home.wallColor, seed) },
     door: { variants: 1, draw: drawDoor },
   };
 }
 
-// Windows with a night city view, painted on the back wall above the posters.
-export function decorateRoom(ctx: CanvasRenderingContext2D): void {
+// Paints the walls as large two-tile pieces (instead of one tile repeating), then the city windows.
+export function decorateRoom(ctx: CanvasRenderingContext2D, home: HomeLayout): void {
+  const style = home.wallStyle ?? 0;
+  let n = 0;
+  const piece = (x: number, y: number, w: number, h: number) => {
+    ctx.drawImage(drawWallPiece(home.wallColor, ++n, style, w, h).toCanvas(), x, y);
+  };
+  const bottom = (ROOM_H - 1) * 32;
+
+  for (let x = 0; x < ROOM_W * 32; x += 64) piece(x, 0, 64, 64);
+  for (let y = 64; y < bottom; y += 64) {
+    piece(0, y, 32, 64);
+    piece((ROOM_W - 1) * 32, y, 32, 64);
+  }
+  piece(0, bottom, 64, 32);
+  piece(64, bottom, 64, 32);
+  piece(128, bottom, 32, 32);
+  piece((DOOR_TX + 2) * 32, bottom, 32, 32);
+  piece(256, bottom, 64, 32);
+  piece(320, bottom, 64, 32);
+
   [40, 168, 296].forEach((x, i) => ctx.drawImage(drawCityWindow(i + 1).toCanvas(), x, 3));
 }
 

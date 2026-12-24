@@ -81,8 +81,10 @@ export function createApartmentScene(ctx: GameContext): Scene {
 
   const rebuild = () => {
     map = buildRoomMap(home);
-    const key = `room:${home.floorStyle}:${home.floorColor}:${home.wallColor}:${home.wallStyle ?? 0}`;
-    ground.texture = cache.getFromCanvas(key, () => bakeGround(map, roomMakers(home), decorateRoom));
+    const key = `room2:${home.floorStyle}:${home.floorColor}:${home.wallColor}:${home.wallStyle ?? 0}`;
+    ground.texture = cache.getFromCanvas(key, () =>
+      bakeGround(map, roomMakers(home), (g2d) => decorateRoom(g2d, home)),
+    );
     for (const sp of itemSprites) {
       world.removeChild(sp);
       sp.destroy();

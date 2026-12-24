@@ -21,11 +21,8 @@ export const MIDWAY_ROADS: RoadSpec[] = [
   { orient: 'v', at: 59, thick: 3 },
 ];
 
-// Only two covers, both on the central avenue.
-export const MIDWAY_MANHOLES: Array<[number, number]> = [
-  [14, 29],
-  [66, 29],
-];
+// Street covers were removed to keep the roads clean.
+export const MIDWAY_MANHOLES: Array<[number, number]> = [];
 
 // Central plaza: the middle avenue stops here so the square is one open block.
 const PLAZA = { x: 27, y: 15, w: 24, h: 12 };
@@ -91,8 +88,6 @@ const PROPS: PropRow[] = [
   ['bench', 66, 26],
   ['bench', 74, 44],
   ['bench', 4, 17],
-  ['bench', 12, 17],
-  ['bench', 66, 16],
   ['bench', 74, 17],
   ['vending', 31, 23],
   ['vending', 48, 23],
@@ -100,7 +95,6 @@ const PROPS: PropRow[] = [
   ['vending', 48, 18],
   ['vending', 12, 26],
   ['vending', 70, 26],
-  ['vending', 30, 44],
   ['lamp', 6, 11],
   ['lamp', 28, 11],
   ['lamp', 48, 11],
@@ -127,28 +121,14 @@ const PROPS: PropRow[] = [
   ['car', 26, 30],
   ['car', 51, 30],
   ['car', 67, 30],
-  ['car', 24, 47],
   ['car', 52, 47],
-  ['car', 68, 47],
-  ['car', 12, 13],
-  ['car', 45, 13],
   ['trash', 15, 44],
   ['trash', 35, 26],
   ['trash', 44, 26],
-  ['trash', 62, 44],
   ['trash', 9, 16],
-  ['trash', 65, 33],
-  ['trash', 76, 34],
-  ['trash', 22, 38],
   ['crates', 14, 26],
-  ['crates', 45, 44],
   ['crates', 77, 26],
-  ['crates', 23, 16],
-  ['crates', 64, 32],
-  ['crates', 69, 34],
-  ['crates', 74, 32],
-  ['crates', 72, 16],
-  ['crates', 55, 38],
+  ['crates', 45, 44],
 ];
 
 export function createMidway(): { map: WorldMap; buildings: BuildingPlacement[] } {
