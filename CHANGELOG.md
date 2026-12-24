@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.0 - Graphics B3a: grounded props
+- Every street prop now sits on a soft contact shadow that fades out at the edges, cast from one consistent light direction, so benches, bins, crates, planters, lamps, the vending machine, the noodle stand and the fountain stop looking pasted onto the pavement (https://www.slynyrd.com/blog/2019/9/18/pixelblog-21-top-down-objects).
+- Buildings meet the ground: a short ambient-occlusion band and a contact line sit at the foot of every facade, which anchors the city instead of letting walls float on the tarmac (https://www.flooringclarity.com/tile-set-design-2d-games/).
+- The shadow helper is shared, so furniture indoors and props outdoors use the same code path and the same shadow colour.
+- Wet reflections now fade at their sides instead of ending in a hard rectangle, so the neon smears read as light on water rather than painted bars.
+
 ## 0.9.3 - Wet streets and districts
 - Wet asphalt: street level signs, lamps, vending machines and the noodle stand now smear soft vertical reflections down onto the pavement and road, and the tarmac carries broad damp patches, so the neon reads twice.
 - One landmark: a lattice broadcast spire with holographic rings rises out of the north corporate block, giving every street a fixed point to navigate by.

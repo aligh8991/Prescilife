@@ -4,10 +4,12 @@ import { DEEP, RAMPS, makeRamp } from '../palette/ramps';
 import { PixelBuffer } from '../primitives/PixelBuffer';
 import { createRng } from '../primitives/rng';
 import { bayer, shadeFill } from '../primitives/shade';
+import { contactShadow } from '../primitives/ground';
 
 export function drawFountain(seed: number): PixelBuffer {
   const b = new PixelBuffer(64, 88);
   const c = createRng(seed).pick([PALETTE.magenta, PALETTE.cyan] as const);
+  contactShadow(b, 32, 83, 30, 4);
   b.ellipse(32, 72, 30, 12, shadeFill(RAMPS.metal));
   b.ellipse(32, 70, 26, 9, (x, y) => (bayer(x, y) > 0.5 ? mix(DEEP, RAMPS.cyan[2]!, 0.7) : mix(DEEP, RAMPS.cyan[1]!, 0.8)));
   for (const [ry, rx] of [[54, 14], [42, 11], [30, 8]] as const) {
@@ -106,6 +108,7 @@ export function drawCar(seed: number): PixelBuffer {
 
 export function drawTrash(_seed: number): PixelBuffer {
   const b = new PixelBuffer(32, 32);
+  contactShadow(b, 16, 28, 9, 3);
   b.rect(10, 12, 12, 16, shadeFill(RAMPS.metal));
   b.rect(9, 10, 14, 3, RAMPS.metal[3]!);
   b.rect(11, 16, 10, 1, RAMPS.dark);
@@ -118,6 +121,7 @@ export function drawTrash(_seed: number): PixelBuffer {
 export function drawCrates(seed: number): PixelBuffer {
   const b = new PixelBuffer(32, 40);
   const wood = shadeFill(makeRamp(0x7a5a46));
+  contactShadow(b, 16, 38, 14, 3);
   b.rect(3, 20, 26, 18, wood);
   b.rect(3, 29, 26, 1, RAMPS.dark);
   b.rect(3, 20, 26, 1, mix(0x7a5a46, 0xffffff, 0.3));
@@ -135,6 +139,7 @@ export function drawChair(seed: number): PixelBuffer {
   const color = r.pick([0xff2bd6, 0x19f0ff, 0x9b5cff, 0x37e6a4, 0xff6a3d] as const);
   const glow = mix(color, 0xffffff, 0.45);
 
+  contactShadow(b, 16, 34, 11, 3);
   b.ellipse(16, 34, 10, 2, mix(DEEP, color, 0.14));
 
   // Backrest with two slats cut out of it.
@@ -172,6 +177,7 @@ export function drawPlanter(seed: number): PixelBuffer {
   const stone = makeRamp(0x4a4560);
   const glow = r.pick([PALETTE.magenta, PALETTE.cyan] as const);
 
+  contactShadow(b, 32, 41, 28, 4);
   b.ellipse(32, 41, 27, 3, mix(DEEP, stone[1]!, 0.5));
 
   // Trough: front face, top lip, neon strip.

@@ -26,7 +26,7 @@ import { DialogueBox } from '../ui/DialogueBox';
 import { Hud } from '../ui/Hud';
 import { STREET_MAKERS, bakeGround } from '../world/groundRenderer';
 import { findPath } from '../world/pathfinding';
-import { decorateStreet } from '../world/streetDecor';
+import { decorateGrounding, decorateStreet } from '../world/streetDecor';
 import { decorateReflections } from '../world/reflections';
 import { TILE_SIZE, type PropKind } from '../world/WorldMap';
 
@@ -118,9 +118,10 @@ export function createGameScene(ctx: GameContext): Scene {
   container.addChildAt(lighting.glow, 2);
 
   const ground = new Sprite(
-    cache.getFromCanvas('ground:midway:v5', () =>
+    cache.getFromCanvas('ground:midway:v6', () =>
       bakeGround(map, STREET_MAKERS, (g2d) => {
         decorateStreet(g2d, map, MIDWAY_ROADS, MIDWAY_MANHOLES);
+        decorateGrounding(g2d, buildings);
         decorateReflections(g2d, map, buildings, map.props);
       }),
     ),

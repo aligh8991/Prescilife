@@ -4,24 +4,15 @@ import { mix } from '../palette/color';
 import { DEEP, RAMPS, makeRamp } from '../palette/ramps';
 import { PixelBuffer } from '../primitives/PixelBuffer';
 import { bayer, shadeFill } from '../primitives/shade';
+import { contactShadow } from '../primitives/ground';
 
 const SCREEN = 0x0b0820;
-const SHADOW = 0x07041a;
 
 const box = (b: PixelBuffer, x: number, y: number, w: number, h: number, ramp: number[]) =>
   b.rect(x, y, w, h, shadeFill(ramp));
 
 const topFace = (b: PixelBuffer, x: number, y: number, w: number, h: number, ramp: number[]) =>
   b.rect(x, y, w, h, (px, py) => (bayer(px, py) > 0.35 ? ramp[4]! : ramp[3]!));
-
-function contactShadow(b: PixelBuffer, cx: number, cy: number, rx: number, ry: number): void {
-  for (let y = Math.floor(cy - ry); y <= cy + ry; y++) {
-    for (let x = Math.floor(cx - rx); x <= cx + rx; x++) {
-      const d = Math.hypot((x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry);
-      if (d <= 1 && b.get(x, y) === null && bayer(x, y) < (1 - d) * 0.9 + 0.15) b.set(x, y, SHADOW);
-    }
-  }
-}
 
 function bed(color: number): PixelBuffer {
   const b = new PixelBuffer(64, 64);

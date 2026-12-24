@@ -24,7 +24,7 @@ function rgba(rgb: number, alpha: number): string {
   return `rgba(${r},${g},${b},${alpha.toFixed(3)})`;
 }
 
-/** Paints one vertical reflection band, clipped to the asphalt it falls on. */
+/** Paints one vertical reflection band, clipped to the ground it falls on. */
 function streak(
   ctx: CanvasRenderingContext2D,
   map: WorldMap,
@@ -41,6 +41,7 @@ function streak(
   const right = Math.min(map.width - 1, Math.floor((x + w - 1) / T));
   const top = Math.max(0, Math.floor(y0 / T));
   const bottom = Math.min(map.height - 1, Math.floor((y0 + len) / T));
+  const edge = Math.max(2, Math.min(5, Math.round(w * 0.28)));
 
   for (let ty = top; ty <= bottom; ty++) {
     for (let tx = left; tx <= right; tx++) {
@@ -57,15 +58,22 @@ function streak(
       g.addColorStop(0.7, rgba(color, alpha * 0.24));
       g.addColorStop(1, rgba(color, 0));
       ctx.fillStyle = g;
-      ctx.fillRect(x, y0, w, len);
 
-      // Broken horizontal banding: the reflection of a tube, not a flat wash.
+      // Fade the band out towards its sides so it smears instead of sitting as a
+      // hard-edged rectangle on the road.
+      for (let px = Math.floor(x); px < x + w; px++) {
+        const d = Math.min(px - x, x + w - 1 - px);
+        ctx.globalAlpha = Math.min(1, (d + 1) / edge);
+        ctx.fillRect(px, y0, 1, len);
+      }
+
+      ctx.globalAlpha = 1;
       for (let i = 0; i < ripples; i++) {
         const ry = y0 + ((i + 0.5) / ripples) * len + (i % 2 === 0 ? 1 : -1);
         if (ry < ty * T || ry >= (ty + 1) * T) continue;
         const fade = 1 - (ry - y0) / len;
         ctx.fillStyle = rgba(color, alpha * 0.55 * fade);
-        ctx.fillRect(x + (i % 3 === 0 ? 1 : 0), ry, w - (i % 3 === 0 ? 2 : 0), 1);
+        ctx.fillRect(x + 1, ry, w - 2, 1);
       }
       ctx.restore();
     }
@@ -137,7 +145,7 @@ export function decorateReflections(
         baseY,
         len,
         sign.color,
-        sign.role === 'ad' ? 0.14 : 0.26,
+        sign.role === 'ad' ? 0.14 : 0.24,
         4,
       );
     }

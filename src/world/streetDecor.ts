@@ -1,5 +1,12 @@
 import { TILE_SIZE, type WorldMap } from './WorldMap';
 
+export interface GroundedBuilding {
+  tx: number;
+  ty: number;
+  w: number;
+  h: number;
+}
+
 export interface RoadSpec {
   orient: 'h' | 'v';
   at: number;
@@ -97,5 +104,30 @@ export function decorateStreet(
     ctx.moveTo(cx, cy - 6);
     ctx.lineTo(cx, cy + 6);
     ctx.stroke();
+  }
+}
+
+/**
+ * Ambient occlusion along the foot of every facade. A soft shadow where a building
+ * meets the pavement is what stops it reading as a cut-out pasted on the ground.
+ */
+export function decorateGrounding(
+  ctx: CanvasRenderingContext2D,
+  buildings: GroundedBuilding[],
+): void {
+  const T = TILE_SIZE;
+  const len = 14;
+  for (const b of buildings) {
+    const x = b.tx * T;
+    const w = b.w * T;
+    const y = (b.ty + b.h) * T;
+    const g = ctx.createLinearGradient(0, y, 0, y + len);
+    g.addColorStop(0, 'rgba(4,2,14,0.6)');
+    g.addColorStop(0.45, 'rgba(4,2,14,0.24)');
+    g.addColorStop(1, 'rgba(4,2,14,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(x, y, w, len);
+    ctx.fillStyle = 'rgba(4,2,14,0.7)';
+    ctx.fillRect(x, y, w, 1);
   }
 }

@@ -39,6 +39,11 @@ Night streets read as wet, and the wetness is what doubles the neon (https://www
 - A sign is bright letters on a dark board with a one pixel halo in a darker shade of the same hue (https://gridwright.store/blog/cyberpunk-city-map-top-down-pixel-art).
 - Districts have distinct signatures: the corporate north is cool and tall, mid-town neutral, the entertainment south warm and low, with about a third of windows lit rather than most (https://sunstrikestudios.com/en/blog/isometric-city-builder-art/).
 
+## Grounding and depth (B3)
+- Nothing floats. Every prop draws a contact shadow in a darker shade of the ground it stands on, offset the same way for the whole city, and every facade gets a thin occlusion band where it meets the pavement (https://www.slynyrd.com/blog/2019/9/18/pixelblog-21-top-down-objects, https://www.flooringclarity.com/tile-set-design-2d-games/).
+- Shadows stay soft and low contrast: they anchor the object, they are not the subject. Bright neon is what the eye should catch (https://gridwright.store/blog/pixel-art-shadows-props-buildings).
+- The shadow is part of the prop's own buffer, not a separate layer, so it costs nothing per frame and can never drift out of alignment (https://grasp.study/courses/00f871d7-6510-48a6-920d-5981f92f7e1d/modules/a175d26e-0e6e-4ff0-9570-df20038085ce/lessons/da1e5ecc-6bce-460b-aab3-3c744b667936).
+
 ## Milestones
 1-5 done | Graphics A: city (this) | Graphics B: 2.5D props, interiors, character shading, lighting, effects | 6 Gameplay | 7 Polish
 

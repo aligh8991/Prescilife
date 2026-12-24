@@ -12,4 +12,5 @@
 - `art/buildings/building` applies a district signature on top of its building kind: cool corporate north, neutral mid-town, warm entertainment south, each with about a third of windows lit. The sign halo is one pixel of the sign colour mixed toward the deep background, so letters stay crisp.
 - `art/buildings/landmark`: the city spire, a tapering shell with lattice seams, lit vertical strips and holographic rings, drawn once and placed on the north corporate roof.
 - `world/reflections`: bakes wet street reflections into the ground canvas, a soft vertical streak under every street level light source plus damp patches on the tarmac.
-- `art/tiles/street`: the walkable pavement stays deliberately low contrast, so signs and lamp pools carry the scene.
+- `art/primitives/ground`: the shared contact shadow. It seeds a dithered ellipse of dark ground colour that only fills empty pixels, so a prop draws its own shadow first and its body on top (https://www.slynyrd.com/blog/2019/9/18/pixelblog-21-top-down-objects, https://gridwright.store/blog/pixel-art-shadows-props-buildings).
+- `world/streetDecor.decorateGrounding`: bakes a short ambient-occlusion gradient and a contact line at the foot of every facade, after the street dressing and before the reflections, so buildings are anchored to the ground (https://photoshopcafe.com/tutorials/games/game.htm).

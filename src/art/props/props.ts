@@ -2,6 +2,7 @@ import { PALETTE } from '../../core/config';
 import { mix } from '../palette/color';
 import { DEEP, NEON, RAMPS, makeRamp } from '../palette/ramps';
 import { PixelBuffer } from '../primitives/PixelBuffer';
+import { contactShadow } from '../primitives/ground';
 import { bloom } from '../primitives/bloom';
 import { createRng } from '../primitives/rng';
 import { bayer, shadeFill } from '../primitives/shade';
@@ -12,6 +13,7 @@ export function drawVendingMachine(seed: number): PixelBuffer {
   const b = new PixelBuffer(32, 64);
   const r = createRng(seed);
   const accent = r.pick([PALETTE.magenta, PALETTE.cyan] as const);
+  contactShadow(b, 16, 61, 14, 3);
   b.rect(2, 2, 28, 60, shadeFill(RAMPS.metal));
   b.rect(4, 4, 24, 2, accent);
   b.rect(5, 8, 22, 12, SCREEN_BG);
@@ -64,6 +66,7 @@ export function drawNoodleStand(seed: number): PixelBuffer {
   const r = createRng(seed);
   const a = r.pick([PALETTE.magenta, PALETTE.cyan] as const);
   const c = a === PALETTE.magenta ? PALETTE.cyan : PALETTE.magenta;
+  contactShadow(b, 32, 61, 30, 4);
   b.rect(2, 38, 60, 24, shadeFill(RAMPS.metal));
   b.rect(2, 38, 60, 3, mix(DEEP, a, 0.7));
   b.rect(2, 58, 60, 2, mix(DEEP, c, 0.7));
@@ -84,6 +87,7 @@ export function drawNoodleStand(seed: number): PixelBuffer {
 
 export function drawBench(_seed: number): PixelBuffer {
   const b = new PixelBuffer(64, 32);
+  contactShadow(b, 32, 29, 30, 3);
   b.rect(4, 2, 56, 9, shadeFill(makeRamp(0x6a4a3a)));
   b.rect(4, 14, 56, 6, shadeFill(makeRamp(0x7a5a46)));
   b.rect(6, 20, 4, 10, RAMPS.metal[1]!);
@@ -96,6 +100,7 @@ export function drawBench(_seed: number): PixelBuffer {
 export function drawStreetLamp(seed: number): PixelBuffer {
   const b = new PixelBuffer(32, 64);
   const color = createRng(seed).pick([PALETTE.magenta, PALETTE.cyan] as const);
+  contactShadow(b, 16, 62, 9, 3);
   b.rect(15, 14, 2, 46, RAMPS.metal[2]!);
   b.rect(10, 58, 12, 5, shadeFill(RAMPS.metal));
   b.rect(9, 6, 14, 8, shadeFill(makeRamp(color)));
