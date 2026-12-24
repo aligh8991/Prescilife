@@ -16,6 +16,7 @@ import { Npc } from '../entities/Npc';
 import { Player } from '../entities/Player';
 import { Controls } from '../input/Controls';
 import { followCamera, pixelScale, screenToTile } from '../render/camera';
+import { Lighting, makeGlowCanvas, makePuffCanvas } from '../render/lighting';
 import { addFriendship, friendship, markTalked } from '../save/progress';
 import { persist, trySave } from '../save/session';
 import { ZOOM_TILES, getSettings, onSettingsChange } from '../save/settings';
@@ -80,8 +81,18 @@ export function createGameScene(ctx: GameContext): Scene {
   const ui = new Container();
   container.addChild(world, ui);
 
+  const lighting = new Lighting(
+    cache.getFromCanvas('light:glow', makeGlowCanvas),
+    cache.getFromCanvas('light:puff', makePuffCanvas),
+    buildings,
+    map.props,
+    getSettings().quality,
+  );
+  container.addChildAt(lighting.overlay, 1);
+  container.addChildAt(lighting.glow, 2);
+
   const ground = new Sprite(
-    cache.getFromCanvas('ground:midway:v3', () =>
+    cache.getFromCanvas('ground:midway:v4', () =>
       bakeGround(map, STREET_MAKERS, (g2d) => decorateStreet(g2d, map, MIDWAY_ROADS, MIDWAY_MANHOLES)),
     ),
   );
@@ -177,12 +188,16 @@ export function createGameScene(ctx: GameContext): Scene {
     show(def.start(clockHour(), friendship(def.id)));
   };
 
-  const camera = () => followCamera(app, world, scale, player.x, player.y - 16, map.pixelWidth, map.pixelHeight);
+  const camera = () => {
+    followCamera(app, world, scale, player.x, player.y - 16, map.pixelWidth, map.pixelHeight);
+    lighting.sync(world);
+  };
 
   const layout = () => {
     scale = pixelScale(app, ZOOM_TILES[getSettings().zoom]);
     world.scale.set(scale);
     controls.layout(app.screen.width, app.screen.height);
+    lighting.layout(app.screen.width, app.screen.height);
     camera();
   };
 
@@ -226,16 +241,26 @@ export function createGameScene(ctx: GameContext): Scene {
       marker.alpha = 0.6 + 0.4 * Math.sin(t * 6);
     }
     camera();
+    lighting.update(dtMs, hour, {
+      l: -world.x / scale,
+      t: -world.y / scale,
+      r: (app.screen.width - world.x) / scale,
+      b: (app.screen.height - world.y) / scale,
+    });
   };
 
   layout();
-  const offSettings = onSettingsChange(() => layout());
+  const offSettings = onSettingsChange((s) => {
+    lighting.setQuality(s.quality);
+    layout();
+  });
   return {
     container,
     update,
     layout,
     destroy: () => {
       offSettings();
+      lighting.destroy();
       controls.destroy();
       hud.destroy();
       box.destroy();
