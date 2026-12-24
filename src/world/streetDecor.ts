@@ -1,3 +1,5 @@
+import { spillColor, zoneFor, type BuildingKind } from '../art/buildings/building';
+import { rgba } from '../art/palette/color';
 import { TILE_SIZE, type WorldMap } from './WorldMap';
 
 export interface GroundedBuilding {
@@ -129,5 +131,69 @@ export function decorateGrounding(
     ctx.fillRect(x, y, w, len);
     ctx.fillStyle = 'rgba(4,2,14,0.7)';
     ctx.fillRect(x, y, w, 1);
+  }
+}
+
+export interface LitBuilding extends GroundedBuilding {
+  kind: BuildingKind;
+}
+
+/**
+ * Shopfront light spill. A lit ground floor throws a pool of its own light onto the
+ * pavement in front of it, brightest at the glass and fading into the street, which is
+ * what makes a night street read as inhabited rather than painted on (gridwright neon
+ * checklist). The pool is clipped to walkable ground so it never bleeds onto a road or
+ * into another building, and it is baked once with the rest of the ground.
+ */
+export function decorateLightSpill(
+  ctx: CanvasRenderingContext2D,
+  map: WorldMap,
+  buildings: LitBuilding[],
+): void {
+  const T = TILE_SIZE;
+  const reach = 36;
+
+  for (const b of buildings) {
+    const color = spillColor(b.kind, zoneFor(b.ty));
+    if (color === null) continue;
+
+    // Only the columns with walkable ground in front of the glass get any light.
+    const front = b.ty + b.h;
+    const clip = new Path2D();
+    let any = false;
+    for (let tx = b.tx; tx < b.tx + b.w; tx++) {
+      let rows = 0;
+      for (let ty = front; rows * T < reach && ty < map.height; ty++, rows++) {
+        const k = map.kindAt(tx, ty);
+        if (k !== 'pavement' && k !== 'door') break;
+      }
+      if (rows === 0) continue;
+      any = true;
+      clip.rect(tx * T, front * T, T, Math.min(reach, rows * T));
+    }
+    if (!any) continue;
+
+    // Soft ends: the pool fades out sideways instead of stopping at the corner of the
+    // facade, which would read as a painted rectangle.
+    const y0 = front * T;
+    const x0 = b.tx * T;
+    const width = b.w * T;
+    const fade = 24;
+    const g = ctx.createLinearGradient(0, y0, 0, y0 + reach);
+    g.addColorStop(0, rgba(color, 0.5));
+    g.addColorStop(0.25, rgba(color, 0.3));
+    g.addColorStop(0.55, rgba(color, 0.12));
+    g.addColorStop(1, rgba(color, 0));
+
+    ctx.save();
+    ctx.clip(clip);
+    ctx.fillStyle = g;
+    for (let x = 0; x < width; x += 4) {
+      const edge = Math.min(x, width - 4 - x) / fade;
+      const t = Math.min(1, Math.max(0, edge));
+      ctx.globalAlpha = t * t * (3 - 2 * t);
+      ctx.fillRect(x0 + x, y0, Math.min(4, width - x), reach);
+    }
+    ctx.restore();
   }
 }

@@ -1,5 +1,6 @@
 import { planSigns } from '../art/buildings/signPlan';
 import { signAccents, zoneFor, type BuildingKind } from '../art/buildings/building';
+import { rgba } from '../art/palette/color';
 import { TILE_SIZE, type PropPlacement, type WorldMap } from './WorldMap';
 
 // Wet asphalt doubles the neon of the city: every street level sign and lamp
@@ -16,13 +17,6 @@ export interface ReflectBuilding {
 
 const LAMP_COLOR = 0xffe9a0;
 const PUDDLE_COLOR = 0x5a4ab0;
-
-function rgba(rgb: number, alpha: number): string {
-  const r = (rgb >> 16) & 255;
-  const g = (rgb >> 8) & 255;
-  const b = rgb & 255;
-  return `rgba(${r},${g},${b},${alpha.toFixed(3)})`;
-}
 
 /** Paints one vertical reflection band, clipped to the ground it falls on. */
 function streak(

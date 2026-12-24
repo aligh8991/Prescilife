@@ -27,7 +27,7 @@ Street furniture is placed from rules rather than scattered at random, following
 - Signs are planned on an occupancy grid (`src/art/buildings/signPlan.ts`) so fascia boards, blade signs, rooftop boards, ads and plaques never overlap.
 - No prop may pinch a walkway. `layoutCityProps` measures the clearance of every tile near a candidate and rejects any placement that would leave a stretch you can only squeeze through, which is what made the character snag on props.
 - Every building entrance gets a clear apron, two tiles deep and one tile wider than the door, whether or not the door itself is a walkable tile.
-- Plaza seating rings the fountain, because people gather around a focal point rather than in the middle of a square (https://www.nyc.gov/assets/planning/downloads/pdf/our-work/plans/citywide/privately-owned-public-spaces/popd_rules.pdf, https://www.urbanbenches.com/knowledge/7777.html); the centre of the square stays open (https://fertikon.com/en/blog/public-square-design-furniture-shade/).
+- Benches, not loose chairs, seat the plaza: a bench is the thing that reads as a seat from above, and pairs of them flank the fountain because people gather around a focal point rather than in the middle of a square (https://www.nyc.gov/assets/planning/downloads/pdf/our-work/plans/citywide/privately-owned-public-spaces/popd_rules.pdf, https://www.urbanbenches.com/knowledge/7777.html); the centre of the square stays open (https://fertikon.com/en/blog/public-square-design-furniture-shade/).
 - The square is furnished along its rim with planters and benches spaced with gaps, never across a corner, so the open middle stays open (https://www.nyc.gov/assets/planning/downloads/pdf/our-work/plans/citywide/privately-owned-public-spaces/popd_rules.pdf, https://fertikon.com/en/blog/public-square-design-furniture-shade/).
 
 ## Wet streets and landmarks
@@ -38,6 +38,11 @@ Night streets read as wet, and the wetness is what doubles the neon (https://www
 - Contrast belongs to the signage, not the pavement: the walkable layer stays low contrast so signs and lamp pools stand out (https://todayforai.com/en/items/art-b6ceb5a6-a38, https://haowenji.com/articles/x-2134280206915715072).
 - A sign is bright letters on a dark board with a one pixel halo in a darker shade of the same hue (https://gridwright.store/blog/cyberpunk-city-map-top-down-pixel-art).
 - Districts have distinct signatures: the corporate north is cool and tall, mid-town neutral, the entertainment south warm and low, with about a third of windows lit rather than most (https://sunstrikestudios.com/en/blog/isometric-city-builder-art/).
+
+## Shop light on the pavement (B3)
+- A lit ground floor throws a pool of its own light onto the pavement in front of it, brightest at the glass and fading into the street, which is what makes a night street read as inhabited rather than painted on (https://gridwright.store/blog/cyberpunk-city-map-top-down-pixel-art).
+- The pool takes its colour from the same zone styled glow the shopfront glazing is painted with, so the light on the ground always matches the window it came from.
+- It fades out at the ends of the facade and is clipped to walkable ground, so it never stops in a hard rectangle or bleeds onto the road (https://www.kiyoarts.com/blogs/news/why-cyberpunk-streets-are-always-wet).
 
 ## Grounding and depth (B3)
 - Nothing floats. Every prop draws a contact shadow in a darker shade of the ground it stands on, offset the same way for the whole city, and every facade gets a thin occlusion band where it meets the pavement (https://www.slynyrd.com/blog/2019/9/18/pixelblog-21-top-down-objects, https://www.flooringclarity.com/tile-set-design-2d-games/).

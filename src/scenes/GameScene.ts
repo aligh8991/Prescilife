@@ -8,7 +8,7 @@ import { drawLandmarkSpire } from '../art/buildings/landmark';
 import { characterTextures } from '../art/characters/frames';
 import type { PixelBuffer } from '../art/primitives/PixelBuffer';
 import { drawBench, drawNoodleStand, drawStreetLamp, drawVendingMachine } from '../art/props/props';
-import { drawCar, drawChair, drawCrates, drawFountain, drawPlanter, drawTrash } from '../art/props/streetProps';
+import { drawCar, drawCrates, drawFountain, drawPlanter, drawTrash } from '../art/props/streetProps';
 import { DEFAULT_APPEARANCE } from '../data/appearance';
 import { MIDWAY_MANHOLES, MIDWAY_ROADS, createMidway, type BuildingPlacement } from '../data/maps/midway';
 import { NPCS, type DialogueChoice } from '../data/npcs';
@@ -26,7 +26,7 @@ import { DialogueBox } from '../ui/DialogueBox';
 import { Hud } from '../ui/Hud';
 import { STREET_MAKERS, bakeGround } from '../world/groundRenderer';
 import { findPath } from '../world/pathfinding';
-import { decorateGrounding, decorateStreet } from '../world/streetDecor';
+import { decorateGrounding, decorateLightSpill, decorateStreet } from '../world/streetDecor';
 import { decorateReflections } from '../world/reflections';
 import { TILE_SIZE, type PropKind } from '../world/WorldMap';
 
@@ -45,7 +45,6 @@ const TALL: Partial<Record<PropKind, (seed: number) => PixelBuffer>> = {
   car: drawCar,
   trash: drawTrash,
   crates: drawCrates,
-  chair: drawChair,
   planter: drawPlanter,
 };
 
@@ -118,10 +117,11 @@ export function createGameScene(ctx: GameContext): Scene {
   container.addChildAt(lighting.glow, 2);
 
   const ground = new Sprite(
-    cache.getFromCanvas('ground:midway:v6', () =>
+    cache.getFromCanvas('ground:midway:v7', () =>
       bakeGround(map, STREET_MAKERS, (g2d) => {
         decorateStreet(g2d, map, MIDWAY_ROADS, MIDWAY_MANHOLES);
         decorateGrounding(g2d, buildings);
+        decorateLightSpill(g2d, map, buildings);
         decorateReflections(g2d, map, buildings, map.props);
       }),
     ),

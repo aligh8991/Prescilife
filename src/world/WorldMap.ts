@@ -12,7 +12,6 @@ export type PropKind =
   | 'car'
   | 'trash'
   | 'crates'
-  | 'chair'
   | 'planter';
 
 export interface TileCoord {

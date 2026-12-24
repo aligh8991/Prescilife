@@ -135,44 +135,6 @@ export function drawCrates(seed: number): PixelBuffer {
   return b;
 }
 
-/** Plaza chair: a chunky neo-plastic seat with a slatted back and a neon rim. */
-export function drawChair(seed: number): PixelBuffer {
-  const b = new PixelBuffer(32, 36);
-  const r = createRng(seed);
-  const color = r.pick([0xff2bd6, 0x19f0ff, 0x9b5cff, 0x37e6a4, 0xff6a3d] as const);
-  const glow = mix(color, 0xffffff, 0.45);
-
-  contactShadow(b, 16, 34, 11, 3);
-  b.ellipse(16, 34, 10, 2, mix(DEEP, color, 0.14));
-
-  // Backrest with two slats cut out of it.
-  b.rect(6, 2, 20, 14, color);
-  b.rect(6, 2, 20, 2, mix(color, 0xffffff, 0.5));
-  b.rect(6, 14, 20, 2, mix(color, DEEP, 0.45));
-  b.rect(10, 5, 3, 8, mix(DEEP, color, 0.5));
-  b.rect(19, 5, 3, 8, mix(DEEP, color, 0.5));
-
-  // Posts joining the back to the seat.
-  b.rect(6, 15, 3, 4, RAMPS.metal[3]!);
-  b.rect(23, 15, 3, 4, RAMPS.metal[3]!);
-
-  // Seat cushion with a lit edge.
-  b.rect(4, 18, 24, 6, mix(color, DEEP, 0.3));
-  b.rect(4, 18, 24, 1, mix(color, 0xffffff, 0.4));
-  b.rect(4, 22, 24, 2, mix(color, DEEP, 0.55));
-  b.rect(5, 24, 22, 1, glow);
-
-  // Legs and footrest.
-  b.rect(5, 25, 3, 9, RAMPS.metal[2]!);
-  b.rect(24, 25, 3, 9, RAMPS.metal[2]!);
-  b.rect(9, 26, 2, 8, RAMPS.metal[1]!);
-  b.rect(21, 26, 2, 8, RAMPS.metal[1]!);
-  b.rect(6, 29, 20, 2, RAMPS.metal[2]!);
-
-  b.outline(DEEP);
-  return b;
-}
-
 /** Long concrete planter with a neon rim, used for greenery along the plaza edge. */
 export function drawPlanter(seed: number): PixelBuffer {
   const b = new PixelBuffer(64, 44);

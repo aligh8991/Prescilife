@@ -343,17 +343,15 @@ export function layoutCityProps(
     }
   }
 
-  // 6. Plaza seating: chairs gathered around the fountain in an even ring, the way a
-  // public square is furnished around its centrepiece.
+  // 6. Plaza seating: benches flank the fountain in facing pairs, the way a public
+  // square seats people around its centrepiece, with room left to walk between them.
   const fountain = props.find((p) => p.kind === 'fountain');
   if (fountain) {
     const fx = fountain.tx;
     const fy = fountain.ty;
-    const seats: Array<[number, number]> = [];
-    for (const [dx, dy] of [[-1, -3], [1, -3], [-1, 4], [1, 4]] as const) seats.push([fx + dx, fy + dy]);
-    for (const [dx, dy] of [[-3, 0], [-3, 2], [4, 0], [4, 2]] as const) seats.push([fx + dx, fy + dy]);
-    for (const [dx, dy] of [[-2, -2], [2, -2], [-2, 4], [2, 4]] as const) seats.push([fx + dx, fy + dy]);
-    for (const [x, y] of seats) put('chair', x, y);
+    for (const y of [fy - 3, fy + 4]) {
+      for (const x of [fx - 2, fx + 2]) put('bench', x, y);
+    }
   }
 
   // 7. Plaza edges: planters and benches line the rim of the square, spaced with gaps

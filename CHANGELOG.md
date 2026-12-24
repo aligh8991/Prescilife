@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.2 - Graphics B3c: shop light and plaza benches
+- Every lit ground floor now throws a pool of its own light onto the pavement in front of it, brightest at the glass and fading into the street, coloured by the same zone styled glow the shopfront glazing is painted with (https://gridwright.store/blog/cyberpunk-city-map-top-down-pixel-art). The pool fades out at the ends of the facade and is clipped to walkable ground, so it never ends in a hard rectangle or bleeds onto the road.
+- The plaza is seated with benches instead of loose chairs. Pairs of benches flank the fountain and the rest of the square keeps its open middle, which reads far better from above than a scatter of single tiles (https://www.nyc.gov/assets/planning/downloads/pdf/our-work/plans/citywide/privately-owned-public-spaces/popd_rules.pdf). The chair is gone from the art and the prop set.
+- The shared `rgba` canvas helper moved out of the reflections module into the palette, so every ground pass converts colours the same way.
+
 ## 0.10.1 - Graphics B3b: lit top faces
 - Props now have a top: benches, crates, the vending machine, the bin, the planters and every piece of furniture carry a lit horizontal surface with a one pixel rim on the bright edge and a shadow line where it folds into the front face, so the eye reads volume from above instead of a flat cutout (https://www.slynyrd.com/blog/2019/9/18/pixelblog-21-top-down-objects).
 - The bin got a round cap instead of a rectangular lid, which is the shape you actually see looking down at a cylinder.

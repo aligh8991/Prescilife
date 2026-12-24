@@ -64,6 +64,16 @@ const STYLES: Record<BuildingKind, Style> = {
   gate: { wall: 0x3a3a46, trim: 0x15151c, accent: PALETTE.magenta, accent2: PALETTE.cyan, material: 'concrete', lit: 0, balconies: false, glow: 0xff5a5a, crowd: 0 },
 };
 
+/**
+ * The colour a building's lit ground floor throws onto the pavement in front of it,
+ * or null when its frontage is dark. It comes from the same zone styled glow the
+ * shopfront glazing is painted with, so the pool on the ground matches the window.
+ */
+export function spillColor(kind: BuildingKind, zone?: Zone): number | null {
+  const st = zoneStyle(STYLES[kind], zone);
+  return st.lit === 0 ? null : st.glow;
+}
+
 const SIGN_BG = 0x120c32;
 const LIGHTS: number[] = [0xffe9a0, 0xffd070, 0x9af0ff, 0xff9ae8];
 const NEON_PICK: number[] = [PALETTE.magenta, PALETTE.cyan, 0xffe45e, 0x9b5cff, 0xff6a3d];
