@@ -28,6 +28,16 @@ Street furniture is placed from rules rather than scattered at random, following
 - No prop may pinch a walkway. `layoutCityProps` measures the clearance of every tile near a candidate and rejects any placement that would leave a stretch you can only squeeze through, which is what made the character snag on props.
 - Every building entrance gets a clear apron, two tiles deep and one tile wider than the door, whether or not the door itself is a walkable tile.
 - Plaza seating rings the fountain, because people gather around a focal point rather than in the middle of a square (https://www.nyc.gov/assets/planning/downloads/pdf/our-work/plans/citywide/privately-owned-public-spaces/popd_rules.pdf, https://www.urbanbenches.com/knowledge/7777.html); the centre of the square stays open (https://fertikon.com/en/blog/public-square-design-furniture-shade/).
+- The square is furnished along its rim with planters and benches spaced with gaps, never across a corner, so the open middle stays open (https://www.nyc.gov/assets/planning/downloads/pdf/our-work/plans/citywide/privately-owned-public-spaces/popd_rules.pdf, https://fertikon.com/en/blog/public-square-design-furniture-shade/).
+
+## Wet streets and landmarks
+Night streets read as wet, and the wetness is what doubles the neon (https://www.kiyoarts.com/blogs/news/why-cyberpunk-streets-are-always-wet).
+- `src/world/reflections.ts` bakes a soft vertical streak under every street level sign, lamp, vending machine and the noodle stand, clipped to walkable ground, plus broad damp patches on the tarmac (https://github.com/Cl0ud-99/neon-district). It runs once, in the ground bake.
+- Only signage on the lower floors spills onto the street; roof boards stay in the sky where they belong.
+- The city has one landmark, a lattice spire with holographic rings over the north corporate block, so any street has a fixed reference point (https://book.leveldesignbook.com/process/blockout/massing/composition, https://gamedesign.gg/articles/guiding-the-player/).
+- Contrast belongs to the signage, not the pavement: the walkable layer stays low contrast so signs and lamp pools stand out (https://todayforai.com/en/items/art-b6ceb5a6-a38, https://haowenji.com/articles/x-2134280206915715072).
+- A sign is bright letters on a dark board with a one pixel halo in a darker shade of the same hue (https://gridwright.store/blog/cyberpunk-city-map-top-down-pixel-art).
+- Districts have distinct signatures: the corporate north is cool and tall, mid-town neutral, the entertainment south warm and low, with about a third of windows lit rather than most (https://sunstrikestudios.com/en/blog/isometric-city-builder-art/).
 
 ## Milestones
 1-5 done | Graphics A: city (this) | Graphics B: 2.5D props, interiors, character shading, lighting, effects | 6 Gameplay | 7 Polish

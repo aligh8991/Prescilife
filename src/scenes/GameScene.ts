@@ -3,11 +3,12 @@ import { PALETTE } from '../core/config';
 import { clockDay, clockHour, clockLabel, tickClock } from '../core/clock';
 import type { GameContext } from '../core/context';
 import type { Scene } from '../core/Scene';
-import { drawBuilding } from '../art/buildings/building';
+import { drawBuilding, zoneFor } from '../art/buildings/building';
+import { drawLandmarkSpire } from '../art/buildings/landmark';
 import { characterTextures } from '../art/characters/frames';
 import type { PixelBuffer } from '../art/primitives/PixelBuffer';
 import { drawBench, drawNoodleStand, drawStreetLamp, drawVendingMachine } from '../art/props/props';
-import { drawCar, drawChair, drawCrates, drawFountain, drawTrash } from '../art/props/streetProps';
+import { drawCar, drawChair, drawCrates, drawFountain, drawPlanter, drawTrash } from '../art/props/streetProps';
 import { DEFAULT_APPEARANCE } from '../data/appearance';
 import { MIDWAY_MANHOLES, MIDWAY_ROADS, createMidway, type BuildingPlacement } from '../data/maps/midway';
 import { NPCS, type DialogueChoice } from '../data/npcs';
@@ -26,9 +27,14 @@ import { Hud } from '../ui/Hud';
 import { STREET_MAKERS, bakeGround } from '../world/groundRenderer';
 import { findPath } from '../world/pathfinding';
 import { decorateStreet } from '../world/streetDecor';
+import { decorateReflections } from '../world/reflections';
 import { TILE_SIZE, type PropKind } from '../world/WorldMap';
 
 const TALK_RANGE = 40;
+
+// Roof the landmark mast sits on: the north corporate block beside the central avenue.
+const LANDMARK_TX = 21;
+const LANDMARK_TY = 9;
 
 const TALL: Partial<Record<PropKind, (seed: number) => PixelBuffer>> = {
   vending: drawVendingMachine,
@@ -40,6 +46,7 @@ const TALL: Partial<Record<PropKind, (seed: number) => PixelBuffer>> = {
   trash: drawTrash,
   crates: drawCrates,
   chair: drawChair,
+  planter: drawPlanter,
 };
 
 // Overhead cables always run wall to wall between two buildings that face each other
@@ -111,8 +118,11 @@ export function createGameScene(ctx: GameContext): Scene {
   container.addChildAt(lighting.glow, 2);
 
   const ground = new Sprite(
-    cache.getFromCanvas('ground:midway:v4', () =>
-      bakeGround(map, STREET_MAKERS, (g2d) => decorateStreet(g2d, map, MIDWAY_ROADS, MIDWAY_MANHOLES)),
+    cache.getFromCanvas('ground:midway:v5', () =>
+      bakeGround(map, STREET_MAKERS, (g2d) => {
+        decorateStreet(g2d, map, MIDWAY_ROADS, MIDWAY_MANHOLES);
+        decorateReflections(g2d, map, buildings, map.props);
+      }),
     ),
   );
   ground.zIndex = -1000;
@@ -120,14 +130,25 @@ export function createGameScene(ctx: GameContext): Scene {
 
   for (const bd of buildings) {
     const seed = bd.tx * 7 + bd.ty * 13;
+    const zone = zoneFor(bd.ty);
     const sp = new Sprite(
-      cache.get(`bld:${bd.kind}:${bd.w}x${bd.h}:${seed}`, () =>
-        drawBuilding({ kind: bd.kind, w: bd.w, h: bd.h, seed, doorTx: bd.doorTx }),
+      cache.get(`bld:${bd.kind}:${bd.w}x${bd.h}:${seed}:${zone}`, () =>
+        drawBuilding({ kind: bd.kind, w: bd.w, h: bd.h, seed, doorTx: bd.doorTx, zone }),
       ),
     );
     sp.position.set(bd.tx * TILE_SIZE, bd.ty * TILE_SIZE);
     sp.zIndex = (bd.ty + bd.h) * TILE_SIZE;
     world.addChild(sp);
+
+    // The landmark mast tops the tallest corporate block, so every street has the
+    // same fixed point to navigate by.
+    if (bd.kind === 'corp' && bd.tx === LANDMARK_TX && bd.ty === LANDMARK_TY) {
+      const mast = new Sprite(cache.get('landmark:spire', () => drawLandmarkSpire(7)));
+      mast.anchor.set(0.5, 1);
+      mast.position.set((bd.tx + bd.w / 2) * TILE_SIZE, bd.ty * TILE_SIZE + 22);
+      mast.zIndex = (bd.ty + bd.h) * TILE_SIZE + 1;
+      world.addChild(mast);
+    }
   }
 
   for (const p of map.props) {

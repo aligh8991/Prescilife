@@ -1,5 +1,5 @@
 import { Container, Sprite, type Texture } from 'pixi.js';
-import { signAccents, type BuildingKind } from '../art/buildings/building';
+import { signAccents, zoneFor, type BuildingKind } from '../art/buildings/building';
 import { planSigns } from '../art/buildings/signPlan';
 import { PALETTE } from '../core/config';
 import type { Quality } from '../save/settings';
@@ -75,7 +75,7 @@ export class StreetAnimation {
 
     for (const b of buildings) {
       if (b.kind === 'gate') continue;
-      const [accent, accent2] = signAccents(b.kind);
+      const [accent, accent2] = signAccents(b.kind, zoneFor(b.ty));
       const signs = planSigns({ kind: b.kind, w: b.w, h: b.h, seed: b.tx * 7 + b.ty * 13 }, accent, accent2);
       const ox = b.tx * TILE_SIZE;
       const oy = b.ty * TILE_SIZE;

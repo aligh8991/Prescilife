@@ -164,3 +164,38 @@ export function drawChair(seed: number): PixelBuffer {
   b.outline(DEEP);
   return b;
 }
+
+/** Long concrete planter with a neon rim, used for greenery along the plaza edge. */
+export function drawPlanter(seed: number): PixelBuffer {
+  const b = new PixelBuffer(64, 44);
+  const r = createRng(seed);
+  const stone = makeRamp(0x4a4560);
+  const glow = r.pick([PALETTE.magenta, PALETTE.cyan] as const);
+
+  b.ellipse(32, 41, 27, 3, mix(DEEP, stone[1]!, 0.5));
+
+  // Trough: front face, top lip, neon strip.
+  b.rect(3, 24, 58, 15, (_x, _y, _nx, ny) => stone[ny < -0.2 ? 3 : ny > 0.6 ? 1 : 2]!);
+  b.rect(2, 20, 60, 5, stone[4]!);
+  b.rect(2, 20, 60, 1, mix(stone[4]!, 0xffffff, 0.35));
+  b.rect(4, 25, 56, 1, mix(glow, 0xffffff, 0.45));
+  b.rect(4, 26, 56, 1, mix(DEEP, glow, 0.6));
+  for (let x = 8; x < 58; x += 12) b.rect(x, 30, 6, 6, mix(stone[1]!, DEEP, 0.35));
+
+  // Soil with foliage spilling over the lip.
+  b.rect(6, 18, 52, 4, 0x241a1a);
+  const leaf = [0x37e6a4, 0x2a9a72, 0x9be36a] as const;
+  for (let i = 0; i < 16; i++) {
+    const x = 7 + r.int(50);
+    const h = 4 + r.int(9);
+    const c = leaf[r.int(3)]!;
+    for (let y = 0; y < h; y++) b.set(x + Math.round(Math.sin(y / 2) * 1.2), 18 - y, mix(c, DEEP, 0.15 + (y / h) * 0.35));
+    if (r.next() < 0.5) {
+      b.set(x - 1, 18 - Math.floor(h / 2), c);
+      b.set(x + 2, 18 - Math.floor(h / 2) + 1, c);
+    }
+  }
+
+  b.outline(DEEP);
+  return b;
+}

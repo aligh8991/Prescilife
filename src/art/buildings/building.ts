@@ -18,12 +18,21 @@ export type BuildingKind =
   | 'corp'
   | 'gate';
 
+/** Districts run north (corporate) to south (entertainment) across the map. */
+export type Zone = 'north' | 'mid' | 'south';
+
+/** Which district a building sits in, from its top row. */
+export function zoneFor(ty: number): Zone {
+  return ty < 20 ? 'north' : ty < 34 ? 'mid' : 'south';
+}
+
 export interface BuildingSpec {
   kind: BuildingKind;
   w: number;
   h: number;
   seed: number;
   doorTx?: number;
+  zone?: Zone;
 }
 
 type Material = 'concrete' | 'glass' | 'rust';
@@ -60,9 +69,48 @@ const LIGHTS: number[] = [0xffe9a0, 0xffd070, 0x9af0ff, 0xff9ae8];
 const NEON_PICK: number[] = [PALETTE.magenta, PALETTE.cyan, 0xffe45e, 0x9b5cff, 0xff6a3d];
 const GRAFFITI: number[] = [PALETTE.magenta, PALETTE.cyan, 0xffe45e, 0x3dff9a];
 
+/**
+ * District signature: the same building kind skews cool and sparse in the
+ * corporate north, stays neutral mid-town and runs warm and loud in the
+ * entertainment south. Roughly a third of windows stay lit so the night reads
+ * as mostly dark glass rather than a wall of light.
+ */
+function zoneStyle(base: Style, zone: Zone | undefined): Style {
+  const lit = base.lit * (zone === 'mid' || zone === undefined ? 0.7 : zone === 'north' ? 0.6 : 0.78);
+  const shift = (c: number, to: number, k: number) => mix(c, to, k);
+  const glass = (c: number | undefined, to: number, k: number) =>
+    c === undefined ? {} : { glass1: shift(c, to, k) };
+
+  if (zone === 'north') {
+    return {
+      ...base,
+      wall: shift(base.wall, 0x22345e, 0.4),
+      trim: shift(base.trim, 0x0e1834, 0.45),
+      accent: shift(base.accent, PALETTE.cyan, 0.5),
+      accent2: shift(base.accent2, 0x9ad0ff, 0.45),
+      glow: shift(base.glow, 0xbcd8ff, 0.5),
+      lit,
+      ...glass(base.glass1, 0x9ad0ff, 0.4),
+    };
+  }
+  if (zone === 'south') {
+    return {
+      ...base,
+      wall: shift(base.wall, 0x6a2434, 0.32),
+      trim: shift(base.trim, 0x2a0f1c, 0.4),
+      accent: shift(base.accent, 0xff6a3d, 0.4),
+      accent2: shift(base.accent2, 0xffc24a, 0.35),
+      glow: shift(base.glow, 0xff9a5a, 0.45),
+      lit,
+      ...glass(base.glass2, 0x3a1428, 0.35),
+    };
+  }
+  return { ...base, lit };
+}
+
 /** Neon colours a building signs itself with (shared with the animation layer). */
-export function signAccents(kind: BuildingKind): [number, number] {
-  const st = STYLES[kind];
+export function signAccents(kind: BuildingKind, zone?: Zone): [number, number] {
+  const st = zoneStyle(STYLES[kind], zone);
   return [st.accent, st.accent2];
 }
 
@@ -95,6 +143,9 @@ function glyph(b: PixelBuffer, r: Rng, x: number, y: number, w: number, h: numbe
 }
 
 function neonSign(b: PixelBuffer, r: Rng, x: number, y: number, w: number, h: number, color: number, vertical = false): void {
+  // A one pixel halo in a darker shade of the sign's own hue separates the
+  // bright board from the wall, so letters stay legible at a glance.
+  b.rect(x - 1, y - 1, w + 2, h + 2, mix(color, DEEP, 0.68));
   b.rect(x, y, w, h, SIGN_BG);
   b.rect(x, y, w, 1, color);
   b.rect(x, y + h - 1, w, 1, color);
@@ -107,7 +158,7 @@ function neonSign(b: PixelBuffer, r: Rng, x: number, y: number, w: number, h: nu
   } else {
     for (let gx = x + 3; gx + 8 < x + w - 2; gx += 10) glyph(b, r, gx, y + Math.floor((h - 10) / 2), 6, 10, color);
   }
-  glowAround(b, x, y, w, h, color, 4);
+  glowAround(b, x, y, w, h, mix(color, DEEP, 0.22), 2);
 }
 
 function tube(b: PixelBuffer, x: number, y0: number, y1: number, color: number): void {
@@ -446,7 +497,7 @@ function lobby(b: PixelBuffer, r: Rng, st: Style, W: number, H: number, gy: numb
 export function drawBuilding(spec: BuildingSpec): PixelBuffer {
   const W = spec.w * 32;
   const H = spec.h * 32;
-  const st = STYLES[spec.kind];
+  const st = zoneStyle(STYLES[spec.kind], spec.zone);
   const r = createRng(spec.seed * 977 + spec.w * 31 + spec.h * 7);
   const b = new PixelBuffer(W, H);
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.3 - Wet streets and districts
+- Wet asphalt: street level signs, lamps, vending machines and the noodle stand now smear soft vertical reflections down onto the pavement and road, and the tarmac carries broad damp patches, so the neon reads twice.
+- One landmark: a lattice broadcast spire with holographic rings rises out of the north corporate block, giving every street a fixed point to navigate by.
+- Contrast discipline: the walkable pavement is calmer, with softer joints and far less speckle, so signage and lamp pools carry the contrast instead of the ground competing with them.
+- Sign legibility: every neon board gets a one pixel halo in a darker shade of its own hue, which keeps the bright letters crisp against the wall.
+- District signatures: the corporate north runs cool and blue, mid-town stays neutral and the entertainment south runs warm, with roughly a third of windows lit rather than most of them.
+- Plaza edges: planters and benches line the rim of the central square with gaps between them, and the middle stays open around the fountain.
+
 ## 0.9.2 - Map polish
 - Street furniture can no longer pinch a walkway: a prop is rejected if it would leave any tile with less than two tiles of clearance, so the character never squeezes or snags between props.
 - Every building's entrance now has a clear apron in front of it, including the shops whose doors are decorative, so nothing stands in a doorway.

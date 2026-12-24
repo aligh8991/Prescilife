@@ -125,7 +125,7 @@ export function createMidway(): { map: WorldMap; buildings: BuildingPlacement[] 
   const placed = layoutCityProps(
     { width: W, height: H, tiles },
     buildings,
-    { fixed, keepClear: KEEP_CLEAR, roads: MIDWAY_ROADS, seed: [6, 25] },
+    { fixed, keepClear: KEEP_CLEAR, roads: MIDWAY_ROADS, seed: [6, 25], plaza: PLAZA },
   );
 
   const props: PropPlacement[] = [];

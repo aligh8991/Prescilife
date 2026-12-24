@@ -1,5 +1,5 @@
 import { mix } from '../palette/color';
-import { RAMPS } from '../palette/ramps';
+import { DEEP, RAMPS } from '../palette/ramps';
 import { PixelBuffer } from '../primitives/PixelBuffer';
 import { createRng } from '../primitives/rng';
 
@@ -27,12 +27,16 @@ export function drawPavementFancy(seed: number): PixelBuffer {
   const r = createRng(seed * 17 + 3);
   const R = RAMPS.slab;
   const slab = seed % 3 === 0 ? 16 : seed % 3 === 1 ? 32 : 16;
+  // Kept deliberately low contrast: the pavement is the surface the player walks on, so
+  // the signage and lamp light around it should be the loudest thing on screen.
+  const joint = mix(R[2]!, DEEP, 0.45);
+  const lip = mix(R[2]!, 0xffffff, 0.1);
   b.rect(0, 0, 32, 32, (x, y) => {
     const lx = x % slab;
     const ly = y % slab;
-    if (lx === 0 || ly === 0) return R[0]!;
-    if (lx === 1 || ly === 1) return R[3]!;
-    return r.next() < 0.18 ? R[1]! : R[2]!;
+    if (lx === 0 || ly === 0) return joint;
+    if (lx === 1 || ly === 1) return lip;
+    return r.next() < 0.07 ? R[1]! : R[2]!;
   });
   if (seed % 10 === 6) {
     for (let i = 0; i < 6; i++) b.set(r.int(32), r.int(32), mix(R[2]!, 0xffffff, 0.35));

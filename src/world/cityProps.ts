@@ -37,6 +37,8 @@ export interface CityPropOptions {
   roads?: CityRoad[];
   /** Tile the walkable area is measured from (the player spawn). */
   seed?: [number, number];
+  /** The central square, furnished along its rim and left open in the middle. */
+  plaza?: { x: number; y: number; w: number; h: number };
 }
 
 const WALKABLE = new Set<TileKind>(['pavement', 'asphalt', 'door']);
@@ -352,6 +354,27 @@ export function layoutCityProps(
     for (const [dx, dy] of [[-3, 0], [-3, 2], [4, 0], [4, 2]] as const) seats.push([fx + dx, fy + dy]);
     for (const [dx, dy] of [[-2, -2], [2, -2], [-2, 4], [2, 4]] as const) seats.push([fx + dx, fy + dy]);
     for (const [x, y] of seats) put('chair', x, y);
+  }
+
+  // 7. Plaza edges: planters and benches line the rim of the square, spaced with gaps
+  // and never crossing a corner, so the middle stays open for the fountain and crowd.
+  const plaza = opts.plaza;
+  if (plaza) {
+    const left = plaza.x;
+    const right = plaza.x + plaza.w - 1;
+    const top = plaza.y;
+    const bottom = plaza.y + plaza.h - 1;
+    for (let x = left; x <= right; x++) {
+      if ((x - left) % 4 === 3) continue;
+      for (const y of [top, bottom]) {
+        if ((x - left) % 2 === 0) put('planter', x, y);
+        else put('bench', x, y);
+      }
+    }
+    for (let y = top + 1; y < bottom; y++) {
+      if ((y - top) % 4 === 3) continue;
+      for (const x of [left, right]) put('planter', x, y);
+    }
   }
 
   return props;
