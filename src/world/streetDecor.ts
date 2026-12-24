@@ -1,9 +1,29 @@
 import { TILE_SIZE, type WorldMap } from './WorldMap';
 
 export interface RoadSpec {
-  orient: 'h' | 'v';
-  at: number;
   thick: number;
+  pts: Array<[number, number]>;
+}
+
+type Pt = [number, number];
+
+function centerLine(r: RoadSpec): Pt[] {
+  const o = (r.thick % 2) / 2;
+  return r.pts.map(([x, y]): Pt => [x + o, y + o]);
+}
+
+function distToLine(px: number, py: number, line: Pt[]): number {
+  let best = Infinity;
+  for (let i = 0; i + 1 < line.length; i++) {
+    const [x1, y1] = line[i]!;
+    const [x2, y2] = line[i + 1]!;
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const len2 = dx * dx + dy * dy;
+    const t = len2 === 0 ? 0 : Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / len2));
+    best = Math.min(best, Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy)));
+  }
+  return best;
 }
 
 export function decorateStreet(
@@ -43,43 +63,34 @@ export function decorateStreet(
     }
   }
 
-  const hs = roads.filter((r) => r.orient === 'h');
-  const vs = roads.filter((r) => r.orient === 'v');
+  const lines = roads.map(centerLine);
   ctx.fillStyle = 'rgba(255,228,94,0.75)';
-  for (const r of hs) {
-    const cy = (r.at + r.thick / 2) * T;
-    for (let tx = 0; tx < map.width; tx++) {
-      if (vs.some((v) => tx >= v.at && tx < v.at + v.thick)) continue;
-      if (!asphalt(tx, r.at)) continue;
-      ctx.fillRect(tx * T + 6, cy - 1, 20, 2);
+  roads.forEach((road, ri) => {
+    if (road.thick < 3) return;
+    const line = lines[ri]!;
+    let travelled = 0;
+    for (let i = 0; i + 1 < line.length; i++) {
+      const [x1, y1] = line[i]!;
+      const [x2, y2] = line[i + 1]!;
+      const steps = Math.max(1, Math.ceil((Math.hypot(x2 - x1, y2 - y1) * T) / 4));
+      for (let s = 0; s < steps; s++) {
+        const t = s / steps;
+        const px = x1 + (x2 - x1) * t;
+        const py = y1 + (y2 - y1) * t;
+        travelled += 4;
+        if (Math.floor(travelled / 12) % 2 !== 0) continue;
+        if (!asphalt(Math.floor(px), Math.floor(py))) continue;
+        let junction = false;
+        for (let j = 0; j < roads.length; j++) {
+          if (j !== ri && distToLine(px, py, lines[j]!) < roads[j]!.thick / 2 + 0.6) {
+            junction = true;
+            break;
+          }
+        }
+        if (!junction) ctx.fillRect(px * T - 1, py * T - 1, 3, 3);
+      }
     }
-  }
-  for (const r of vs) {
-    const cx = (r.at + r.thick / 2) * T;
-    for (let ty = 0; ty < map.height; ty++) {
-      if (hs.some((h) => ty >= h.at && ty < h.at + h.thick)) continue;
-      if (!asphalt(r.at, ty)) continue;
-      ctx.fillRect(cx - 1, ty * T + 6, 2, 20);
-    }
-  }
-
-  ctx.fillStyle = 'rgba(225,230,255,0.6)';
-  const zebraV = (tx: number, count: number, ty: number) => {
-    for (let i = 0; i < count; i++) if (!asphalt(tx + i, ty)) return;
-    for (let x = tx * T + 2; x < (tx + count) * T - 4; x += 8) ctx.fillRect(x, ty * T + 4, 4, T - 8);
-  };
-  const zebraH = (tx: number, ty: number, count: number) => {
-    for (let i = 0; i < count; i++) if (!asphalt(tx, ty + i)) return;
-    for (let y = ty * T + 2; y < (ty + count) * T - 4; y += 8) ctx.fillRect(tx * T + 4, y, T - 8, 4);
-  };
-  for (const h of hs) {
-    for (const v of vs) {
-      zebraV(v.at, v.thick, h.at - 1);
-      zebraV(v.at, v.thick, h.at + h.thick);
-      zebraH(v.at - 1, h.at, h.thick);
-      zebraH(v.at + v.thick, h.at, h.thick);
-    }
-  }
+  });
 
   for (const [mx, my] of manholes) {
     const cx = mx * T + T / 2;

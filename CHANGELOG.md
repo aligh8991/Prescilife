@@ -1,11 +1,16 @@
 # Changelog
 
+## 0.7.0 - Graphics A3
+- Midway layout redone: curved avenue and streets with consistent widths, diagonal plaza lane, dead-end alleys, varied lot sizes and gaps, staggered buildings, open plaza.
+- Map is now stored as readable ground rows plus building and prop tables in `midway.ts`.
+- Lane dashes follow the road centre lines and skip junctions.
+- Props (lamps, cars, benches, vending, crates, trash) redistributed along the new streets.
+
 ## 0.6.3 - Graphics A2c
-- Buildings are straight-sided again (no stepped tiers).
-- New facade designs: diagrid bracing on corp glass towers, neon spine on residential glass towers, mechanical belt bands with vents, edge piers on wide concrete buildings.
+- Straight-sided buildings with diagrid, spine, belt bands and piers.
 
 ## 0.6.2 - Graphics A2b
-- Transparent building sprites, glass curtain-wall corp towers, smoked-glass towers, denser neon signage, holo ads, cables, steam.
+- Transparent building sprites, glass corp towers, denser signage.
 
 ## 0.6.1 - Graphics A2
 - Roof clutter, pipes, fire escapes, scaffolding, neon spill.
