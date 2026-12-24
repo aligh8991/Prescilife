@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.3 - Graphics B3d: kerbs, gutters and grates
+- The road now dips into shadow where it meets the kerb, so the pavement reads as raised rather than as another colour of floor, and a softer second step lets the shadow bleed into the tarmac instead of stopping at a line (https://www.slynyrd.com/blog/2019/9/18/pixelblog-21-top-down-objects).
+- Drain grates are set into the gutter at a steady interval along every kerb, dark recesses with two bright slats, which is the small detail that makes a street look built to drain rather than painted flat (https://gridwright.store/blog/cyberpunk-city-map-top-down-pixel-art).
+- Grate placement is hashed off the tile, so it is stable between bakes and never clusters.
+- The baked ground cache moved to v8 for the new street pass.
+
 ## 0.10.2 - Graphics B3c: shop light and plaza benches
 - Every lit ground floor now throws a pool of its own light onto the pavement in front of it, brightest at the glass and fading into the street, coloured by the same zone styled glow the shopfront glazing is painted with (https://gridwright.store/blog/cyberpunk-city-map-top-down-pixel-art). The pool fades out at the ends of the facade and is clipped to walkable ground, so it never ends in a hard rectangle or bleeds onto the road.
 - The plaza is seated with benches instead of loose chairs. Pairs of benches flank the fountain and the rest of the square keeps its open middle, which reads far better from above than a scatter of single tiles (https://www.nyc.gov/assets/planning/downloads/pdf/our-work/plans/citywide/privately-owned-public-spaces/popd_rules.pdf). The chair is gone from the art and the prop set.

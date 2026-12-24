@@ -39,6 +39,11 @@ Night streets read as wet, and the wetness is what doubles the neon (https://www
 - A sign is bright letters on a dark board with a one pixel halo in a darker shade of the same hue (https://gridwright.store/blog/cyberpunk-city-map-top-down-pixel-art).
 - Districts have distinct signatures: the corporate north is cool and tall, mid-town neutral, the entertainment south warm and low, with about a third of windows lit rather than most (https://sunstrikestudios.com/en/blog/isometric-city-builder-art/).
 
+## Kerbs, gutters and grates (B3)
+- A pavement has to be higher than the road, and from directly above the only way to say so is shadow. The road darkens where it meets the kerb and the shadow steps down into the tarmac, so the kerb line reads as an edge with height (https://www.slynyrd.com/blog/2019/9/18/pixelblog-21-top-down-objects).
+- The gutter is where everything the street sheds ends up, so drain grates sit in it at a regular interval rather than scattered: a dark recess with a couple of bright slats, no bigger than a hand span at this scale (https://gridwright.store/blog/cyberpunk-city-map-top-down-pixel-art).
+- Detail at this level is deliberately quiet. It should be found by looking, not compete with the neon.
+
 ## Shop light on the pavement (B3)
 - A lit ground floor throws a pool of its own light onto the pavement in front of it, brightest at the glass and fading into the street, which is what makes a night street read as inhabited rather than painted on (https://gridwright.store/blog/cyberpunk-city-map-top-down-pixel-art).
 - The pool takes its colour from the same zone styled glow the shopfront glazing is painted with, so the light on the ground always matches the window it came from.

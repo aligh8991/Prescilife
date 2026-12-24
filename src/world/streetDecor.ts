@@ -52,6 +52,59 @@ export function decorateStreet(
     }
   }
 
+  // Kerb shadow and gutter. The road dips into shadow where it meets the kerb, which is
+  // what makes the pavement read as raised rather than as another colour of floor, and
+  // the gutter is where the water and the grit collect.
+  const paved = (tx: number, ty: number) => {
+    const k = map.kindAt(tx, ty);
+    return k === 'pavement' || k === 'door';
+  };
+  for (let ty = 0; ty < map.height; ty++) {
+    for (let tx = 0; tx < map.width; tx++) {
+      if (!asphalt(tx, ty)) continue;
+      const x = tx * T;
+      const y = ty * T;
+      ctx.fillStyle = 'rgba(4,2,14,0.5)';
+      if (paved(tx, ty - 1)) ctx.fillRect(x, y, T, 3);
+      if (paved(tx, ty + 1)) ctx.fillRect(x, y + T - 3, T, 3);
+      if (paved(tx - 1, ty)) ctx.fillRect(x, y, 3, T);
+      if (paved(tx + 1, ty)) ctx.fillRect(x + T - 3, y, 3, T);
+      ctx.fillStyle = 'rgba(4,2,14,0.22)';
+      if (paved(tx, ty - 1)) ctx.fillRect(x, y + 3, T, 2);
+      if (paved(tx, ty + 1)) ctx.fillRect(x, y + T - 5, T, 2);
+      if (paved(tx - 1, ty)) ctx.fillRect(x + 3, y, 2, T);
+      if (paved(tx + 1, ty)) ctx.fillRect(x + T - 5, y, 2, T);
+    }
+  }
+
+  // Drain grates sit in the gutter at a steady interval, the way a real street drains, so
+  // the road looks built rather than painted. Placement is hashed off the tile, so it is
+  // stable between bakes and never clusters.
+  const grate = (gx: number, gy: number, vertical: boolean): void => {
+    const w = vertical ? 6 : 12;
+    const h = vertical ? 12 : 6;
+    ctx.fillStyle = '#0a0716';
+    ctx.fillRect(gx, gy, w, h);
+    ctx.fillStyle = '#3a3560';
+    for (const i of [2, 4]) {
+      if (vertical) ctx.fillRect(gx + i, gy + 1, 1, h - 2);
+      else ctx.fillRect(gx + 1, gy + i, w - 2, 1);
+    }
+  };
+  for (let ty = 0; ty < map.height; ty++) {
+    for (let tx = 0; tx < map.width; tx++) {
+      if (!asphalt(tx, ty)) continue;
+      const h = (((tx * 73856093) ^ (ty * 19349663)) >>> 0) % 9;
+      if (h !== 0) continue;
+      const x = tx * T;
+      const y = ty * T;
+      if (paved(tx, ty - 1)) grate(x + 10, y + 4, false);
+      else if (paved(tx, ty + 1)) grate(x + 10, y + T - 10, false);
+      else if (paved(tx - 1, ty)) grate(x + 4, y + 10, true);
+      else if (paved(tx + 1, ty)) grate(x + T - 10, y + 10, true);
+    }
+  }
+
   const hs = roads.filter((r) => r.orient === 'h');
   const vs = roads.filter((r) => r.orient === 'v');
   ctx.fillStyle = 'rgba(255,228,94,0.75)';

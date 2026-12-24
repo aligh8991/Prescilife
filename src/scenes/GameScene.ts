@@ -117,7 +117,7 @@ export function createGameScene(ctx: GameContext): Scene {
   container.addChildAt(lighting.glow, 2);
 
   const ground = new Sprite(
-    cache.getFromCanvas('ground:midway:v7', () =>
+    cache.getFromCanvas('ground:midway:v8', () =>
       bakeGround(map, STREET_MAKERS, (g2d) => {
         decorateStreet(g2d, map, MIDWAY_ROADS, MIDWAY_MANHOLES);
         decorateGrounding(g2d, buildings);
