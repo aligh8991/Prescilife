@@ -25,6 +25,9 @@ Street furniture is placed from rules rather than scattered at random, following
 - Furniture lines up along the kerb in an ordered fashion instead of drifting into the middle of the sidewalk (https://www.nelincs.gov.uk/assets/uploads/2020/10/Design-NEL-places-and-spaces-renaissance-pages-200-to-205.pdf).
 - A clear walking path is kept through every sidewalk, door and NPC route (https://www.nycstreetdesign.info/sites/default/files/2020-03/Furniture_SDM_v3_2020_1.pdf); `src/world/cityProps.ts` enforces this with a flood fill after each candidate placement.
 - Signs are planned on an occupancy grid (`src/art/buildings/signPlan.ts`) so fascia boards, blade signs, rooftop boards, ads and plaques never overlap.
+- No prop may pinch a walkway. `layoutCityProps` measures the clearance of every tile near a candidate and rejects any placement that would leave a stretch you can only squeeze through, which is what made the character snag on props.
+- Every building entrance gets a clear apron, two tiles deep and one tile wider than the door, whether or not the door itself is a walkable tile.
+- Plaza seating rings the fountain, because people gather around a focal point rather than in the middle of a square (https://www.nyc.gov/assets/planning/downloads/pdf/our-work/plans/citywide/privately-owned-public-spaces/popd_rules.pdf, https://www.urbanbenches.com/knowledge/7777.html); the centre of the square stays open (https://fertikon.com/en/blog/public-square-design-furniture-shade/).
 
 ## Milestones
 1-5 done | Graphics A: city (this) | Graphics B: 2.5D props, interiors, character shading, lighting, effects | 6 Gameplay | 7 Polish

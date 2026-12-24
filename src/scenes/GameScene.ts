@@ -7,7 +7,7 @@ import { drawBuilding } from '../art/buildings/building';
 import { characterTextures } from '../art/characters/frames';
 import type { PixelBuffer } from '../art/primitives/PixelBuffer';
 import { drawBench, drawNoodleStand, drawStreetLamp, drawVendingMachine } from '../art/props/props';
-import { drawCar, drawCrates, drawFountain, drawTrash } from '../art/props/streetProps';
+import { drawCar, drawChair, drawCrates, drawFountain, drawTrash } from '../art/props/streetProps';
 import { DEFAULT_APPEARANCE } from '../data/appearance';
 import { MIDWAY_MANHOLES, MIDWAY_ROADS, createMidway, type BuildingPlacement } from '../data/maps/midway';
 import { NPCS, type DialogueChoice } from '../data/npcs';
@@ -39,6 +39,7 @@ const TALL: Partial<Record<PropKind, (seed: number) => PixelBuffer>> = {
   car: drawCar,
   trash: drawTrash,
   crates: drawCrates,
+  chair: drawChair,
 };
 
 // Overhead cables always run wall to wall between two buildings that face each other

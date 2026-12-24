@@ -7,6 +7,8 @@ export interface CityBuilding {
   w: number;
   h: number;
   kind?: string;
+  /** Door column offset inside the building, when the entrance is a walkable door. */
+  doorTx?: number;
 }
 
 export interface CityRoad {
@@ -66,6 +68,23 @@ export function layoutCityProps(
   const used = new Set<number>();
   const keep = new Set<number>((opts.keepClear ?? []).map(([x, y]) => y * W + x));
 
+  // Every building has an entrance drawn at its base, so keep an apron in front of it
+  // clear of street furniture even when the door itself is not a walkable tile.
+  for (const b of buildings) {
+    const bw = b.w * 32;
+    const hasDoor = b.doorTx !== undefined;
+    const doorW = hasDoor ? 64 : 24;
+    const doorX = hasDoor ? b.doorTx! * 32 : Math.floor(bw / 2) - 12;
+    const t0 = b.tx + Math.floor(doorX / 32);
+    const t1 = b.tx + Math.floor((doorX + doorW - 1) / 32);
+    const front = b.ty + b.h;
+    for (let x = t0 - 1; x <= t1 + 1; x++) {
+      for (let y = front; y <= front + 1; y++) {
+        if (x >= 0 && y >= 0 && x < W && y < H) keep.add(y * W + x);
+      }
+    }
+  }
+
   let taken = 0;
   let counted = false;
   const reserve = (kind: PropKind, tx: number, ty: number): void => {
@@ -97,6 +116,35 @@ export function layoutCityProps(
     if (!walkable(tx, ty)) return false;
     return !used.has(ty * W + tx);
   };
+
+  const freeAt = (tx: number, ty: number, block: Set<number>): boolean =>
+    solid(tx, ty) && !block.has(ty * W + tx);
+
+  /**
+   * How much room you have to walk through a tile, i.e. the length of the longest
+   * straight free run passing through it. A tile with a clearance of 1 is a pinch point
+   * where the character sprite would visually clip the props on both sides.
+   */
+  const clearance = (tx: number, ty: number, block: Set<number>): number => {
+    let h = 1;
+    let v = 1;
+    for (let i = 1; freeAt(tx + i, ty, block); i++) h++;
+    for (let i = 1; freeAt(tx - i, ty, block); i++) h++;
+    for (let i = 1; freeAt(tx, ty + i, block); i++) v++;
+    for (let i = 1; freeAt(tx, ty - i, block); i++) v++;
+    return Math.max(h, v);
+  };
+
+  // Clearance the walkways already have before any street furniture goes in, so a prop
+  // is never allowed to squeeze a corridor narrower than it already was.
+  const empty = new Set<number>();
+  const baseClear = new Map<number, number>();
+  for (let ty = 0; ty < H; ty++) {
+    for (let tx = 0; tx < W; tx++) {
+      if (!solid(tx, ty)) continue;
+      baseClear.set(ty * W + tx, clearance(tx, ty, empty));
+    }
+  }
 
   const flood = (block: Set<number>): Set<number> => {
     const [sx, sy] = opts.seed ?? [1, 1];
@@ -147,6 +195,29 @@ export function layoutCityProps(
     return seen.size >= baseline.size - taken - blocked;
   };
 
+  // A prop may not create a pinch point: every walkway tile near it must still have at
+  // least two tiles of clearance in some direction, otherwise the sprite clips the props
+  // on both sides and the walk feels stuck.
+  const keepsClearance = (tilesToBlock: Array<[number, number]>): boolean => {
+    const block = new Set<number>(tilesToBlock.map(([x, y]) => y * W + x));
+    const checked = new Set<number>();
+    for (const [cx, cy] of tilesToBlock) {
+      for (let dy = -2; dy <= 2; dy++) {
+        for (let dx = -2; dx <= 2; dx++) {
+          const x = cx + dx;
+          const y = cy + dy;
+          if (x < 0 || y < 0 || x >= W || y >= H) continue;
+          const id = y * W + x;
+          if (checked.has(id) || !freeAt(x, y, block)) continue;
+          checked.add(id);
+          const want = Math.min(2, baseClear.get(id) ?? 1);
+          if (clearance(x, y, block) < want) return false;
+        }
+      }
+    }
+    return true;
+  };
+
   const canPlace = (kind: PropKind, tx: number, ty: number, onRoad = false): boolean => {
     const f = foot(kind);
     const cells: Array<[number, number]> = [];
@@ -163,7 +234,7 @@ export function layoutCityProps(
         cells.push([x, y]);
       }
     }
-    return keepsWalkable(cells);
+    return keepsWalkable(cells) && keepsClearance(cells);
   };
 
   const put = (kind: PropKind, tx: number, ty: number, onRoad = false): boolean => {
@@ -234,7 +305,7 @@ export function layoutCityProps(
   let crates = 0;
   for (const b of buildings) {
     const front = b.ty + b.h;
-    for (const x of [b.tx + 1, b.tx + b.w - 2]) {
+    for (const x of [b.tx + 1, b.tx + b.w - 2, b.tx, b.tx + b.w - 1]) {
       if (vending >= 8) break;
       if (at(x, front - 1) !== 'wall') continue;
       if (put('vending', x, front)) {
@@ -246,7 +317,7 @@ export function layoutCityProps(
     if (b.ty < 34) continue;
     const kind = b.kind ?? '';
     if (kind !== 'pawn' && kind !== 'arcade' && kind !== 'noodle') continue;
-    for (const x of [b.tx + b.w - 2, b.tx + 1]) {
+    for (const x of [b.tx + b.w - 2, b.tx + 1, b.tx + b.w - 1, b.tx]) {
       if (at(x, front - 1) !== 'wall') continue;
       if (put('crates', x, front)) {
         crates++;
@@ -268,6 +339,19 @@ export function layoutCityProps(
         }
       }
     }
+  }
+
+  // 6. Plaza seating: chairs gathered around the fountain in an even ring, the way a
+  // public square is furnished around its centrepiece.
+  const fountain = props.find((p) => p.kind === 'fountain');
+  if (fountain) {
+    const fx = fountain.tx;
+    const fy = fountain.ty;
+    const seats: Array<[number, number]> = [];
+    for (const [dx, dy] of [[-1, -3], [1, -3], [-1, 4], [1, 4]] as const) seats.push([fx + dx, fy + dy]);
+    for (const [dx, dy] of [[-3, 0], [-3, 2], [4, 0], [4, 2]] as const) seats.push([fx + dx, fy + dy]);
+    for (const [dx, dy] of [[-2, -2], [2, -2], [-2, 4], [2, 4]] as const) seats.push([fx + dx, fy + dy]);
+    for (const [x, y] of seats) put('chair', x, y);
   }
 
   return props;

@@ -1,6 +1,7 @@
 import { TILE_SIZE, type WorldMap } from '../world/WorldMap';
 
-const HALF_WIDTH = 6;
+// Matches the visible torso width so the character never sinks into a prop.
+const HALF_WIDTH = 7;
 const DEPTH = 6;
 
 export interface Position {

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.2 - Map polish
+- Street furniture can no longer pinch a walkway: a prop is rejected if it would leave any tile with less than two tiles of clearance, so the character never squeezes or snags between props.
+- Every building's entrance now has a clear apron in front of it, including the shops whose doors are decorative, so nothing stands in a doorway.
+- The plaza is furnished with twelve chairs arranged in a ring around the fountain, the way a public square seats people around its centrepiece.
+- Player collision is a little wider so the character stops at the edge of a prop instead of sinking into it.
+
 ## 0.9.1 - City dressing
 - Signs are laid out by an occupancy-grid planner: a fascia board over every shopfront, blade signs on the edges, one rooftop board, ads on a floor grid and plaques in even rows. Signs can no longer overlap.
 - Moving animation: chasing marquee bulbs along every shop fascia, blinking rooftop beacons, a travelling sweep bar on High quality and a shimmering fountain.
