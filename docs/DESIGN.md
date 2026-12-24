@@ -42,6 +42,7 @@ Night streets read as wet, and the wetness is what doubles the neon (https://www
 ## Grounding and depth (B3)
 - Nothing floats. Every prop draws a contact shadow in a darker shade of the ground it stands on, offset the same way for the whole city, and every facade gets a thin occlusion band where it meets the pavement (https://www.slynyrd.com/blog/2019/9/18/pixelblog-21-top-down-objects, https://www.flooringclarity.com/tile-set-design-2d-games/).
 - Shadows stay soft and low contrast: they anchor the object, they are not the subject. Bright neon is what the eye should catch (https://gridwright.store/blog/pixel-art-shadows-props-buildings).
+- Every prop with a horizontal surface shows it: the top plane is the brightest area it owns, edged by a one pixel rim, and the front face stays a shade down so the two never merge (https://www.slynyrd.com/blog/2019/9/18/pixelblog-21-top-down-objects).
 - The shadow is part of the prop's own buffer, not a separate layer, so it costs nothing per frame and can never drift out of alignment (https://grasp.study/courses/00f871d7-6510-48a6-920d-5981f92f7e1d/modules/a175d26e-0e6e-4ff0-9570-df20038085ce/lessons/da1e5ecc-6bce-460b-aab3-3c744b667936).
 
 ## Milestones

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.1 - Graphics B3b: lit top faces
+- Props now have a top: benches, crates, the vending machine, the bin, the planters and every piece of furniture carry a lit horizontal surface with a one pixel rim on the bright edge and a shadow line where it folds into the front face, so the eye reads volume from above instead of a flat cutout (https://www.slynyrd.com/blog/2019/9/18/pixelblog-21-top-down-objects).
+- The bin got a round cap instead of a rectangular lid, which is the shape you actually see looking down at a cylinder.
+- One lighting convention for the whole city lives in `art/primitives/lighting`, so indoor furniture and street props can never drift apart in how surfaces catch light.
+- The bench is drawn in explicit colour bands with a slatted seat, replacing the dithered fill that read as noise at that size.
+
 ## 0.10.0 - Graphics B3a: grounded props
 - Every street prop now sits on a soft contact shadow that fades out at the edges, cast from one consistent light direction, so benches, bins, crates, planters, lamps, the vending machine, the noodle stand and the fountain stop looking pasted onto the pavement (https://www.slynyrd.com/blog/2019/9/18/pixelblog-21-top-down-objects).
 - Buildings meet the ground: a short ambient-occlusion band and a contact line sit at the foot of every facade, which anchors the city instead of letting walls float on the tarmac (https://www.flooringclarity.com/tile-set-design-2d-games/).

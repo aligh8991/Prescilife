@@ -3,6 +3,7 @@ import { mix } from '../palette/color';
 import { DEEP, NEON, RAMPS, makeRamp } from '../palette/ramps';
 import { PixelBuffer } from '../primitives/PixelBuffer';
 import { contactShadow } from '../primitives/ground';
+import { topPlane } from '../primitives/lighting';
 import { bloom } from '../primitives/bloom';
 import { createRng } from '../primitives/rng';
 import { bayer, shadeFill } from '../primitives/shade';
@@ -15,7 +16,8 @@ export function drawVendingMachine(seed: number): PixelBuffer {
   const accent = r.pick([PALETTE.magenta, PALETTE.cyan] as const);
   contactShadow(b, 16, 61, 14, 3);
   b.rect(2, 2, 28, 60, shadeFill(RAMPS.metal));
-  b.rect(4, 4, 24, 2, accent);
+  topPlane(b, 2, 2, 28, 4, RAMPS.metal);
+  b.rect(4, 6, 24, 2, accent);
   b.rect(5, 8, 22, 12, SCREEN_BG);
   for (let y = 9; y < 19; y += 2) b.rect(6, y, 20, 1, mix(SCREEN_BG, PALETTE.cyan, 0.5));
   b.rect(5, 23, 22, 24, 0x0e0a2a);
@@ -87,11 +89,19 @@ export function drawNoodleStand(seed: number): PixelBuffer {
 
 export function drawBench(_seed: number): PixelBuffer {
   const b = new PixelBuffer(64, 32);
+  const back = makeRamp(0x6a4a3a);
+  const seat = makeRamp(0x7a5a46);
   contactShadow(b, 32, 29, 30, 3);
-  b.rect(4, 2, 56, 9, shadeFill(makeRamp(0x6a4a3a)));
-  b.rect(4, 14, 56, 6, shadeFill(makeRamp(0x7a5a46)));
-  b.rect(6, 20, 4, 10, RAMPS.metal[1]!);
-  b.rect(54, 20, 4, 10, RAMPS.metal[1]!);
+  // Backrest: a lit top rail, a slat, then shadow where it folds away.
+  b.rect(4, 2, 56, 9, back[2]!);
+  b.rect(4, 2, 56, 1, mix(back[4]!, 0xffffff, 0.3));
+  b.rect(4, 4, 56, 1, back[3]!);
+  b.rect(4, 9, 56, 2, back[1]!);
+  // Seat: the brightest plane on the prop, so the bench reads from above.
+  topPlane(b, 4, 14, 56, 7, seat);
+  b.rect(4, 17, 56, 1, seat[2]!);
+  b.rect(6, 21, 4, 9, RAMPS.metal[1]!);
+  b.rect(54, 21, 4, 9, RAMPS.metal[1]!);
   b.rect(6, 28, 52, 1, mix(DEEP, PALETTE.cyan, 0.6));
   b.outline(DEEP);
   return b;

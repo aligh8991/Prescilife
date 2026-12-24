@@ -5,6 +5,7 @@ import { PixelBuffer } from '../primitives/PixelBuffer';
 import { createRng } from '../primitives/rng';
 import { bayer, shadeFill } from '../primitives/shade';
 import { contactShadow } from '../primitives/ground';
+import { topDisc, topPlane } from '../primitives/lighting';
 
 export function drawFountain(seed: number): PixelBuffer {
   const b = new PixelBuffer(64, 88);
@@ -110,8 +111,8 @@ export function drawTrash(_seed: number): PixelBuffer {
   const b = new PixelBuffer(32, 32);
   contactShadow(b, 16, 28, 9, 3);
   b.rect(10, 12, 12, 16, shadeFill(RAMPS.metal));
-  b.rect(9, 10, 14, 3, RAMPS.metal[3]!);
-  b.rect(11, 16, 10, 1, RAMPS.dark);
+  topDisc(b, 16, 13, 7, 4, RAMPS.metal);
+  b.rect(11, 19, 10, 1, RAMPS.dark);
   b.ellipse(7, 27, 5, 4, shadeFill(makeRamp(0x2a3a2a)));
   b.ellipse(25, 27, 4, 3, shadeFill(makeRamp(0x3a2a3a)));
   b.outline(DEEP);
@@ -120,12 +121,14 @@ export function drawTrash(_seed: number): PixelBuffer {
 
 export function drawCrates(seed: number): PixelBuffer {
   const b = new PixelBuffer(32, 40);
-  const wood = shadeFill(makeRamp(0x7a5a46));
+  const woodRamp = makeRamp(0x7a5a46);
+  const wood = shadeFill(woodRamp);
   contactShadow(b, 16, 38, 14, 3);
   b.rect(3, 20, 26, 18, wood);
   b.rect(3, 29, 26, 1, RAMPS.dark);
-  b.rect(3, 20, 26, 1, mix(0x7a5a46, 0xffffff, 0.3));
+  topPlane(b, 3, 20, 26, 3, woodRamp);
   b.rect(8, 4 + (seed % 3), 18, 16, wood);
+  topPlane(b, 8, 4 + (seed % 3), 18, 4, woodRamp);
   b.rect(8, 11 + (seed % 3), 18, 1, RAMPS.dark);
   b.rect(14, 24, 4, 2, PALETTE.cyan);
   b.outline(DEEP);
