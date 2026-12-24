@@ -18,6 +18,7 @@ import { Controls } from '../input/Controls';
 import { followCamera, pixelScale, screenToTile } from '../render/camera';
 import { addFriendship, friendship, markTalked } from '../save/progress';
 import { persist, trySave } from '../save/session';
+import { ZOOM_TILES, getSettings, onSettingsChange } from '../save/settings';
 import { DialogueBox } from '../ui/DialogueBox';
 import { Hud } from '../ui/Hud';
 import { STREET_MAKERS, bakeGround } from '../world/groundRenderer';
@@ -25,7 +26,6 @@ import { findPath } from '../world/pathfinding';
 import { decorateStreet } from '../world/streetDecor';
 import { TILE_SIZE, type PropKind } from '../world/WorldMap';
 
-const VISIBLE_TILES_HIGH = 7;
 const TALK_RANGE = 40;
 
 const TALL: Partial<Record<PropKind, (seed: number) => PixelBuffer>> = {
@@ -180,7 +180,7 @@ export function createGameScene(ctx: GameContext): Scene {
   const camera = () => followCamera(app, world, scale, player.x, player.y - 16, map.pixelWidth, map.pixelHeight);
 
   const layout = () => {
-    scale = pixelScale(app, VISIBLE_TILES_HIGH);
+    scale = pixelScale(app, ZOOM_TILES[getSettings().zoom]);
     world.scale.set(scale);
     controls.layout(app.screen.width, app.screen.height);
     camera();
@@ -229,11 +229,13 @@ export function createGameScene(ctx: GameContext): Scene {
   };
 
   layout();
+  const offSettings = onSettingsChange(() => layout());
   return {
     container,
     update,
     layout,
     destroy: () => {
+      offSettings();
       controls.destroy();
       hud.destroy();
       box.destroy();

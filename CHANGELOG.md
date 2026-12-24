@@ -1,11 +1,14 @@
 # Changelog
 
-## 0.7.1 - Manhattan blocks
-- Reverted to the ordered grid (three streets, three avenues) and filled the four city blocks edge to edge with 1-tile alleys.
-- 27 buildings in zones: corp and towers north, home and shops around the open plaza in the middle, slum strip south, gates at both ends of the central avenue.
-- Crosswalks, lane markings and curbs restored.
+## 0.8.0 - Graphics B1a
+- Settings: new Camera zoom button (Close / Default / Wide) for the city view; saved between sessions.
+- Furniture redrawn chunkier with top faces, side shading, rim light and contact shadows (bed, desk with glowing monitor, couch, lamp, plant, fridge, rug, poster).
 
-## 0.7.0 - Graphics A3 (organic layout, superseded)
+## 0.7.2 - Layout fixes
+- Camera closer by default, whole plaza block, two-rank south blocks, Juno patrols the sidewalk.
+
+## 0.7.1 - Manhattan blocks
+- Ordered grid with filled blocks, zones and plaza.
 
 ## 0.6.3 - Graphics A2c
 - Straight-sided buildings with diagrid, spine, belt bands and piers.
