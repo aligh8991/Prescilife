@@ -4,6 +4,7 @@ import { DEEP, RAMPS, makeRamp } from '../palette/ramps';
 import { PixelBuffer } from '../primitives/PixelBuffer';
 import { createRng, type Rng } from '../primitives/rng';
 import { bayer, shadeFill } from '../primitives/shade';
+import { SIGN_GROUND as GROUND, SIGN_TOP_Y as TOP_Y, planSigns } from './signPlan';
 
 export type BuildingKind =
   | 'noodle'
@@ -58,8 +59,12 @@ const SIGN_BG = 0x120c32;
 const LIGHTS: number[] = [0xffe9a0, 0xffd070, 0x9af0ff, 0xff9ae8];
 const NEON_PICK: number[] = [PALETTE.magenta, PALETTE.cyan, 0xffe45e, 0x9b5cff, 0xff6a3d];
 const GRAFFITI: number[] = [PALETTE.magenta, PALETTE.cyan, 0xffe45e, 0x3dff9a];
-const TOP_Y = 28;
-const GROUND = 64;
+
+/** Neon colours a building signs itself with (shared with the animation layer). */
+export function signAccents(kind: BuildingKind): [number, number] {
+  const st = STYLES[kind];
+  return [st.accent, st.accent2];
+}
 
 function glowAround(b: PixelBuffer, x: number, y: number, w: number, h: number, color: number, radius = 3): void {
   for (let py = y - radius; py < y + h + radius; py++) {
@@ -337,20 +342,6 @@ function details(b: PixelBuffer, r: Rng, st: Style, spec: BuildingSpec, x0: numb
   if (span > 80 && r.next() < 0.25) {
     scaffold(b, x0 + 8 + r.int(Math.max(1, w - 60)), top + 16, 36 + r.int(16), Math.min(span - 24, 64));
   }
-  if (spec.kind === 'hotel' && span > 60) neonSign(b, r, x1 - 26, top + 12, 12, Math.min(84, span - 20), st.accent, true);
-  if (w >= 100 && r.next() < 0.5) {
-    billboard(b, r, x0 + 12 + r.int(Math.max(1, w - 70)), top + 20, 40 + r.int(14), 26);
-  }
-  const n = 2 + Math.round(st.crowd * 4);
-  for (let i = 0; i < n; i++) {
-    const sw = 18 + r.int(18);
-    const sx = x0 + 6 + r.int(Math.max(1, w - sw - 18));
-    const sy = top + 14 + r.int(Math.max(1, span - 30));
-    neonSign(b, r, sx, sy, sw, 8 + r.int(4), r.pick(NEON_PICK));
-  }
-  if (w >= 100 && r.next() < 0.6) {
-    holoAd(b, x0 + 10 + r.int(Math.max(1, w - 50)), top + 30 + r.int(Math.max(1, span - 70)), 24, 32, r.pick([PALETTE.cyan, PALETTE.magenta]));
-  }
   const cy1 = top + 10 + r.int(Math.max(1, Math.floor(span / 2)));
   cable(b, x0 + 6, cy1, x1 - 10, cy1 + 10 + r.int(20), 10 + r.int(10), r.pick(NEON_PICK));
   if (st.crowd > 0.6 && r.next() < 0.7) steam(b, x0 + 14 + r.int(Math.max(1, w - 30)), top + 40 + r.int(Math.max(1, span - 60)));
@@ -413,17 +404,12 @@ function rooftop(b: PixelBuffer, r: Rng, st: Style, spec: BuildingSpec, x0: numb
     antenna(b, x1 - 12, TOP_Y, 14);
     return;
   }
-  const metal = RAMPS.metal[2]!;
-  if (spec.kind === 'tower' || spec.kind === 'arcade' || spec.kind === 'hotel' || spec.kind === 'noodle') {
-    const sw = Math.min(w - 24, 88);
-    const sx = x0 + Math.floor((w - sw) / 2);
-    neonSign(b, r, sx, 6, sw, 18, st.accent);
-    b.rect(sx + 4, 24, 2, 4, metal);
-    b.rect(sx + sw - 6, 24, 2, 4, metal);
-  } else if (r.next() < 0.6) {
-    tank(b, x0 + 10 + r.int(Math.max(1, w - 40)), TOP_Y);
+  // Roof clutter hugs the edges so the centred rooftop board and aerials stay clear.
+  if (spec.kind !== 'tower' && spec.kind !== 'arcade' && spec.kind !== 'hotel' && spec.kind !== 'noodle' && r.next() < 0.6) {
+    tank(b, x0 + 8, TOP_Y);
   }
-  for (let i = 0; i < 2; i++) antenna(b, x0 + 6 + r.int(Math.max(1, w - 16)), TOP_Y, 8 + r.int(12));
+  antenna(b, x0 + 4, TOP_Y, 8 + r.int(12));
+  antenna(b, x1 - 8, TOP_Y, 8 + r.int(12));
 }
 
 function drawGate(b: PixelBuffer, r: Rng, W: number, H: number): void {
@@ -524,13 +510,6 @@ export function drawBuilding(spec: BuildingSpec): PixelBuffer {
     b.rect(0, H - 6, W, 1, makeRamp(st.trim)[4]!);
   }
 
-  const signW = Math.min(W - 16, 104);
-  neonSign(b, r, Math.floor((W - signW) / 2), gy - 12, signW, 14, st.accent);
-  if (W >= 160 && spec.kind !== 'apartment') {
-    neonSign(b, r, 2, gy - 52, 12, 52, st.accent, true);
-    neonSign(b, r, W - 16, gy - 52, 12, 52, st.accent2, true);
-  }
-
   switch (spec.kind) {
     case 'noodle':
       for (let x = 12; x < W - 8; x += 22) {
@@ -565,6 +544,17 @@ export function drawBuilding(spec: BuildingSpec): PixelBuffer {
     }
     default:
       break;
+  }
+
+  // All signage comes from the planner: fascia board, blade signs, rooftop board,
+  // advertising panels on a floor grid and plaques in even rows. No overlaps.
+  for (const sign of planSigns({ kind: spec.kind, w: spec.w, h: spec.h, seed: spec.seed }, st.accent, st.accent2)) {
+    if (sign.role === 'ad') {
+      if (sign.w <= 26) holoAd(b, sign.x, sign.y, sign.w, sign.h, sign.color);
+      else billboard(b, r, sign.x, sign.y, sign.w, sign.h);
+    } else {
+      neonSign(b, r, sign.x, sign.y, sign.w, sign.h, sign.color, sign.vertical);
+    }
   }
 
   if (spec.kind === 'noodle' || spec.kind === 'pawn' || spec.kind === 'apartment') {

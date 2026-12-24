@@ -1,5 +1,7 @@
 import type { BuildingKind } from '../../art/buildings/building';
+import { NPCS } from '../npcs';
 import type { RoadSpec } from '../../world/streetDecor';
+import { layoutCityProps, type CityProp } from '../../world/cityProps';
 import { WorldMap, type PropKind, type PropPlacement, type TileKind } from '../../world/WorldMap';
 import { PROP_FOOT } from '../props';
 
@@ -74,62 +76,22 @@ const BUILDINGS: BuildingRow[] = [
   ['gate', 36, 50, 8, 3],
 ];
 
+// Set pieces placed by hand: the noodle stand and the plaza fountain. Everything else
+// on the street is positioned by layoutCityProps so it follows city rules.
 type PropRow = [PropKind, number, number];
-const PROPS: PropRow[] = [
+const SPECIAL: PropRow[] = [
   ['stand', 28, 20],
   ['fountain', 39, 21],
-  ['bench', 35, 22],
-  ['bench', 43, 22],
-  ['bench', 36, 25],
-  ['bench', 41, 25],
-  ['bench', 33, 18],
-  ['bench', 45, 18],
-  ['bench', 2, 44],
-  ['bench', 66, 26],
-  ['bench', 74, 44],
-  ['bench', 4, 17],
-  ['bench', 74, 17],
-  ['vending', 31, 23],
-  ['vending', 48, 23],
-  ['vending', 30, 18],
-  ['vending', 48, 18],
-  ['vending', 12, 26],
-  ['vending', 70, 26],
-  ['lamp', 6, 11],
-  ['lamp', 28, 11],
-  ['lamp', 48, 11],
-  ['lamp', 70, 11],
-  ['lamp', 6, 16],
-  ['lamp', 70, 16],
-  ['lamp', 30, 16],
-  ['lamp', 47, 16],
-  ['lamp', 30, 24],
-  ['lamp', 47, 24],
-  ['lamp', 8, 26],
-  ['lamp', 27, 26],
-  ['lamp', 48, 26],
-  ['lamp', 73, 26],
-  ['lamp', 8, 44],
-  ['lamp', 28, 44],
-  ['lamp', 48, 44],
-  ['lamp', 70, 44],
-  ['lamp', 10, 38],
-  ['lamp', 31, 38],
-  ['lamp', 52, 38],
-  ['lamp', 73, 38],
-  ['car', 10, 30],
-  ['car', 26, 30],
-  ['car', 51, 30],
-  ['car', 67, 30],
-  ['car', 52, 47],
-  ['trash', 15, 44],
-  ['trash', 35, 26],
-  ['trash', 44, 26],
-  ['trash', 9, 16],
-  ['crates', 14, 26],
-  ['crates', 77, 26],
-  ['crates', 45, 44],
 ];
+
+// Points that must stay clear of street furniture: the spawn and where NPCs stand.
+const KEEP_CLEAR: Array<[number, number]> = [[6, 25]];
+for (const npc of NPCS) {
+  for (const entry of npc.schedule) {
+    KEEP_CLEAR.push([entry.spot.tx, entry.spot.ty]);
+    for (const p of entry.patrol ?? []) KEEP_CLEAR.push([p.tx, p.ty]);
+  }
+}
 
 export function createMidway(): { map: WorldMap; buildings: BuildingPlacement[] } {
   const W = 80;
@@ -159,13 +121,20 @@ export function createMidway(): { map: WorldMap; buildings: BuildingPlacement[] 
     buildings.push({ kind, tx: x, ty, w, h, doorTx });
   }
 
+  const fixed: CityProp[] = SPECIAL.map(([kind, tx, ty]) => ({ kind, tx, ty }));
+  const placed = layoutCityProps(
+    { width: W, height: H, tiles },
+    buildings,
+    { fixed, keepClear: KEEP_CLEAR, roads: MIDWAY_ROADS, seed: [6, 25] },
+  );
+
   const props: PropPlacement[] = [];
-  for (const [kind, tx, ty] of PROPS) {
-    const foot = PROP_FOOT[kind] ?? { w: 1, h: 1 };
-    props.push({ kind, tx, ty, solid: true });
+  for (const p of placed) {
+    const foot = PROP_FOOT[p.kind] ?? { w: 1, h: 1 };
+    props.push({ kind: p.kind, tx: p.tx, ty: p.ty, solid: true });
     for (let j = 0; j < foot.h; j++) {
       for (let i = 0; i < foot.w; i++) {
-        if (i > 0 || j > 0) props.push({ kind: 'block', tx: tx + i, ty: ty + j, solid: true });
+        if (i > 0 || j > 0) props.push({ kind: 'block', tx: p.tx + i, ty: p.ty + j, solid: true });
       }
     }
   }

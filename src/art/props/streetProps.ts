@@ -26,20 +26,81 @@ export function drawCar(seed: number): PixelBuffer {
   const r = createRng(seed);
   const body = r.pick([0xff2bd6, 0x19f0ff, 0xffe45e, 0x9b5cff, 0xe8e0c8, 0xff6a3d] as const);
   const glow = r.pick([PALETTE.magenta, PALETTE.cyan] as const);
-  b.rect(4, 18, 88, 22, shadeFill(makeRamp(body)));
-  b.rect(22, 6, 52, 16, shadeFill(makeRamp(mix(body, DEEP, 0.3))));
-  b.rect(25, 9, 20, 10, 0x0b0820);
-  b.rect(49, 9, 22, 10, 0x0b0820);
-  b.line(27, 17, 34, 10, mix(0x0b0820, 0xffffff, 0.35));
-  b.line(51, 17, 58, 10, mix(0x0b0820, 0xffffff, 0.35));
-  b.ellipse(22, 40, 8, 6, DEEP);
-  b.ellipse(22, 40, 4, 3, RAMPS.metal[2]!);
-  b.ellipse(74, 40, 8, 6, DEEP);
-  b.ellipse(74, 40, 4, 3, RAMPS.metal[2]!);
-  b.rect(90, 24, 4, 4, 0xffe9a0);
-  b.rect(2, 24, 3, 4, 0xff3a3a);
+  const glass = mix(0x0b1226, r.pick([PALETTE.cyan, PALETTE.magenta] as const), 0.35);
+  const ramp = makeRamp(body);
+
+  // Ground shadow with the underglow bleeding through it.
+  b.ellipse(48, 44, 34, 3, mix(DEEP, glow, 0.16));
+
+  // Sleek wedge silhouette: a raked nose, a low cabin and a kicked-up rear deck.
+  const topAt = (x: number): number => {
+    if (x < 14) return 32 - (x - 6) * 0.7;
+    if (x < 30) return 26.4 - (x - 14) * 0.03;
+    if (x < 66) return 26;
+    if (x < 80) return 26 + (x - 66) * 0.3;
+    return 30.2 + (x - 80) * 0.85;
+  };
+  for (let x = 6; x <= 92; x++) {
+    const top = Math.round(topAt(x));
+    for (let y = top; y <= 39; y++) {
+      const d = y - top;
+      const col = d === 0 ? mix(body, 0xffffff, 0.55)
+        : d <= 2 ? ramp[4]!
+        : d <= 6 ? ramp[3]!
+        : d <= 10 ? ramp[2]!
+        : ramp[1]!;
+      b.set(x, y, col);
+    }
+  }
+
+  // Bubble canopy with raked pillars and a glare streak.
+  b.ellipse(48, 23, 19, 7, (x, y, _nx, ny) =>
+    mix(mix(glass, 0x06040f, 0.35), glass, 0.35 + 0.5 * (1 - (ny + 1) / 2) + (bayer(x, y) - 0.5) * 0.12),
+  );
+  b.line(30, 29, 35, 18, mix(body, DEEP, 0.55));
+  b.line(66, 29, 61, 18, mix(body, DEEP, 0.55));
+  b.line(38, 28, 50, 17, mix(glass, 0xffffff, 0.38));
+
+  // Panel seams and side vents.
+  b.line(48, 29, 48, 37, mix(body, DEEP, 0.45));
+  for (let i = 0; i < 3; i++) b.rect(54 + i * 3, 30, 2, 5, mix(body, DEEP, 0.6));
+  b.rect(12, 31, 10, 2, mix(body, DEEP, 0.5));
+
+  // Ducktail lip blended onto the rear deck.
+  for (let x = 6; x <= 21; x++) {
+    const t = Math.round(topAt(x)) - 1;
+    b.rect(x, t, 1, 2, x > 19 ? mix(body, 0xffffff, 0.45) : mix(body, 0xffffff, 0.15));
+  }
+
+  // Wheels: dark tyres, glowing rims, bright hubs.
+  for (const cx of [24, 74]) {
+    b.ellipse(cx, 36, 9, 7, (_x, _y, _nx, ny) => (ny < -0.55 ? 0x1d1834 : 0x0d0a19));
+    b.ellipse(cx, 36, 5, 4, (_x, _y, nx, ny) =>
+      Math.hypot(nx, ny) > 0.62 ? mix(glow, 0xffffff, 0.3) : mix(DEEP, glow, 0.5),
+    );
+    b.ellipse(cx, 36, 2, 1, mix(glow, 0xffffff, 0.8));
+  }
+  b.rect(14, 41, 20, 1, mix(DEEP, glow, 0.3));
+  b.rect(64, 41, 20, 1, mix(DEEP, glow, 0.3));
+
+  // Light bars hugging the bodywork: cold white up front, hot red at the back.
+  for (let x = 84; x <= 88; x++) {
+    const t = Math.round(topAt(x)) + 1;
+    b.rect(x, t, 1, 2, mix(PALETTE.cyan, 0xffffff, 0.55 - (x - 84) * 0.05));
+  }
+  b.rect(6, 32, 2, 6, 0xd81a3c);
+  b.rect(7, 33, 1, 4, mix(0xff2b4a, 0xffffff, 0.45));
+
+  // Front splitter and roof sensor pod.
+  b.rect(82, 39, 11, 2, DEEP);
+  b.rect(57, 15, 2, 4, RAMPS.metal[3]!);
+  b.set(57, 14, 0xff3a3a);
+
+  // Neon sill strip running the length of the car.
+  b.rect(12, 39, 72, 1, mix(DEEP, glow, 0.75));
+  b.rect(12, 38, 72, 1, mix(glow, 0xffffff, 0.35));
+
   b.outline(DEEP);
-  b.rect(8, 45, 80, 2, mix(DEEP, glow, 0.6));
   return b;
 }
 

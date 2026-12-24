@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.1 - City dressing
+- Signs are laid out by an occupancy-grid planner: a fascia board over every shopfront, blade signs on the edges, one rooftop board, ads on a floor grid and plaques in even rows. Signs can no longer overlap.
+- Moving animation: chasing marquee bulbs along every shop fascia, blinking rooftop beacons, a travelling sweep bar on High quality and a shimmering fountain.
+- Overhead cables are now routed between facing buildings, so no wire hangs over the street unattached.
+- Street furniture follows city planning rules: lamps evenly spaced and staggered on opposite kerbs, bins beside lamps, benches against walls, vending and crates at shopfronts, cars parked in the kerb lane. Every placement is checked against a walkable-path flood fill.
+- Parked cars are low wedge-shaped cyberpunk coupes with bubble canopies, LED light bars, glowing turbine rims and neon sill strips.
+- Interior side walls are a single continuous surface from the back wall to the floor, so the neon skirting no longer repeats in horizontal bands.
+
 ## 0.9.0 - Graphics B2
 - Day and night: the city is tinted by the game clock (warm dusk, blue night) with neon glow growing as it gets dark.
 - Glow pools under street lamps, neon signs, rooftop signs, shop windows, corp lobbies, vending machines, the fountain and car underglow.

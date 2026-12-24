@@ -50,10 +50,10 @@ export function decorateRoom(ctx: CanvasRenderingContext2D, home: HomeLayout): v
   const bottom = (ROOM_H - 1) * 32;
 
   for (let x = 0; x < ROOM_W * 32; x += 64) piece(x, 0, 64, 64);
-  for (let y = 64; y < bottom; y += 64) {
-    piece(0, y, 32, 64);
-    piece((ROOM_W - 1) * 32, y, 32, 64);
-  }
+  // Side walls are one continuous run from the back wall to the floor so the
+  // brick course and the neon skirting read as a single connected surface.
+  piece(0, 64, 32, bottom - 64);
+  piece((ROOM_W - 1) * 32, 64, 32, bottom - 64);
   piece(0, bottom, 64, 32);
   piece(64, bottom, 64, 32);
   piece(128, bottom, 32, 32);

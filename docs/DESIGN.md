@@ -18,6 +18,14 @@
 ## Midway map (80x52)
 Bands of buildings (north corp edge, middle residential/shops, south noodle and pawn strip) separated by a main avenue, two cross streets, and three vertical roads. A central plaza holds the noodle stand, benches, vending machines and a neon fountain. Locked gates at the north (Skyline) and south (Lowlight) ends of the main road. Procedural buildings: noodle bar, clinic, arcade, pawn shop, store, hotel, apartment, residential tower, corp tower.
 
+## City dressing rules
+Street furniture is placed from rules rather than scattered at random, following the same logic real cities use.
+- Lamps sit on the kerb, roughly 8 tiles apart, staggered on opposite sides of the street so the pools of light interleave (https://www.sandiego.gov/sites/default/files/street_lighting_urban_rural_parkway_configurations.pdf).
+- Bins go beside lamp columns and near entrances, benches back onto walls and face the walkway, and vending or crates hug the shopfronts (https://www.hamilton.ca/sites/default/files/2022-11/pedpolicies-street-furniture-guidelines.pdf, https://www.srcity.org/DocumentCenter/View/3070/Design-Guidelines-26-Street-Furnishings-Palette-PDF).
+- Furniture lines up along the kerb in an ordered fashion instead of drifting into the middle of the sidewalk (https://www.nelincs.gov.uk/assets/uploads/2020/10/Design-NEL-places-and-spaces-renaissance-pages-200-to-205.pdf).
+- A clear walking path is kept through every sidewalk, door and NPC route (https://www.nycstreetdesign.info/sites/default/files/2020-03/Furniture_SDM_v3_2020_1.pdf); `src/world/cityProps.ts` enforces this with a flood fill after each candidate placement.
+- Signs are planned on an occupancy grid (`src/art/buildings/signPlan.ts`) so fascia boards, blade signs, rooftop boards, ads and plaques never overlap.
+
 ## Milestones
 1-5 done | Graphics A: city (this) | Graphics B: 2.5D props, interiors, character shading, lighting, effects | 6 Gameplay | 7 Polish
 

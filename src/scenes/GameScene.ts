@@ -9,13 +9,14 @@ import type { PixelBuffer } from '../art/primitives/PixelBuffer';
 import { drawBench, drawNoodleStand, drawStreetLamp, drawVendingMachine } from '../art/props/props';
 import { drawCar, drawCrates, drawFountain, drawTrash } from '../art/props/streetProps';
 import { DEFAULT_APPEARANCE } from '../data/appearance';
-import { MIDWAY_MANHOLES, MIDWAY_ROADS, createMidway } from '../data/maps/midway';
+import { MIDWAY_MANHOLES, MIDWAY_ROADS, createMidway, type BuildingPlacement } from '../data/maps/midway';
 import { NPCS, type DialogueChoice } from '../data/npcs';
 import { PROP_FOOT } from '../data/props';
 import { Npc } from '../entities/Npc';
 import { Player } from '../entities/Player';
 import { Controls } from '../input/Controls';
 import { followCamera, pixelScale, screenToTile } from '../render/camera';
+import { StreetAnimation, makeBulbCanvas } from '../render/animated';
 import { Lighting, makeGlowCanvas, makePuffCanvas } from '../render/lighting';
 import { addFriendship, friendship, markTalked } from '../save/progress';
 import { persist, trySave } from '../save/session';
@@ -40,20 +41,37 @@ const TALL: Partial<Record<PropKind, (seed: number) => PixelBuffer>> = {
   crates: drawCrates,
 };
 
-// Overhead cables strung across the street gaps: x1, y1, x2, y2, sag (pixels).
-const CABLES: Array<[number, number, number, number, number]> = [
-  [480, 905, 736, 915, 14],
-  [1152, 900, 1408, 912, 16],
-  [1824, 905, 2048, 915, 14],
-  [480, 420, 736, 430, 14],
-  [1824, 420, 2048, 428, 14],
-  [480, 1475, 736, 1485, 14],
-  [1824, 1475, 2048, 1485, 14],
-];
+// Overhead cables always run wall to wall between two buildings that face each other
+// across a narrow gap, so nothing is left hanging over the street unattached.
+// x1, y1, x2, y2, sag (pixels).
+function buildCables(buildings: BuildingPlacement[]): Array<[number, number, number, number, number]> {
+  const out: Array<[number, number, number, number, number]> = [];
+  const solid = buildings.filter((b) => b.kind !== 'gate');
+  for (const a of solid) {
+    const aRight = (a.tx + a.w) * TILE_SIZE;
+    const aBottom = (a.ty + a.h) * TILE_SIZE;
+    let best: BuildingPlacement | null = null;
+    for (const b of solid) {
+      if (b === a) continue;
+      const gap = b.tx - (a.tx + a.w);
+      if (gap < 1 || gap > 5) continue;
+      if (!(a.ty < b.ty + b.h && b.ty < a.ty + a.h)) continue;
+      if (!best || b.tx < best.tx) best = b;
+    }
+    if (!best) continue;
+    const bLeft = best.tx * TILE_SIZE;
+    const bBottom = (best.ty + best.h) * TILE_SIZE;
+    const y = Math.min(aBottom, bBottom) - 44;
+    const top = Math.max(a.ty, best.ty) * TILE_SIZE;
+    if (y < top + 24) continue;
+    out.push([aRight, y, bLeft, y + 6, 12 + ((a.tx * 5 + best.ty) % 8)]);
+  }
+  return out.slice(0, 18);
+}
 
-function drawCables(g: Graphics): void {
+function drawCables(g: Graphics, cables: Array<[number, number, number, number, number]>): void {
   const steps = 24;
-  for (const [x1, y1, x2, y2, sag] of CABLES) {
+  for (const [x1, y1, x2, y2, sag] of cables) {
     g.moveTo(x1, y1);
     for (let i = 1; i <= steps; i++) {
       const t = i / steps;
@@ -124,9 +142,18 @@ export function createGameScene(ctx: GameContext): Scene {
   }
 
   const cables = new Graphics();
-  drawCables(cables);
+  drawCables(cables, buildCables(buildings));
   cables.zIndex = 8500;
   world.addChild(cables);
+
+  const anim = new StreetAnimation(
+    cache.getFromCanvas('light:bulb', makeBulbCanvas),
+    buildings,
+    map.props,
+    getSettings().quality,
+  );
+  anim.layer.zIndex = 8400;
+  world.addChild(anim.layer);
 
   const appearance = trySave()?.appearance ?? DEFAULT_APPEARANCE;
   const player = new Player(characterTextures(cache, appearance), 6 * TILE_SIZE, 25 * TILE_SIZE + TILE_SIZE / 2);
@@ -202,6 +229,7 @@ export function createGameScene(ctx: GameContext): Scene {
   };
 
   const update = (dtMs: number) => {
+    anim.update(dtMs);
     if (talking) return;
     t += dtMs / 1000;
     tickClock(dtMs);
@@ -252,6 +280,7 @@ export function createGameScene(ctx: GameContext): Scene {
   layout();
   const offSettings = onSettingsChange((s) => {
     lighting.setQuality(s.quality);
+    anim.setQuality(s.quality);
     layout();
   });
   return {
@@ -260,6 +289,7 @@ export function createGameScene(ctx: GameContext): Scene {
     layout,
     destroy: () => {
       offSettings();
+      anim.destroy();
       lighting.destroy();
       controls.destroy();
       hud.destroy();
