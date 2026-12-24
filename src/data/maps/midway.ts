@@ -30,11 +30,14 @@ export const MIDWAY_MANHOLES: Array<[number, number]> = [
   [8, 46],
 ];
 
+// Central plaza: the middle avenue stops here so the square is one open block.
+const PLAZA = { x: 27, y: 15, w: 24, h: 12 };
+
 // Four city blocks across (x 1-17, 21-37, 42-58, 62-78), separated by the vertical roads.
 // kind, left tile, bottom row, width, height, optional door offset.
 type BuildingRow = [BuildingKind, number, number, number, number, number?];
 const BUILDINGS: BuildingRow[] = [
-  // North: corporate and residential towers (zone: Skyline edge).
+  // North: corporate glass towers, residential towers and hotels.
   ['corp', 1, 9, 6, 9],
   ['tower', 8, 9, 5, 9],
   ['apartment', 14, 9, 4, 6],
@@ -44,27 +47,111 @@ const BUILDINGS: BuildingRow[] = [
   ['corp', 52, 9, 6, 9],
   ['tower', 62, 9, 6, 9],
   ['corp', 69, 9, 7, 8],
-  // Middle: home, shops and clinic around the open plaza.
+  // Middle: home and shops flanking the plaza.
   ['apartment', 2, 24, 8, 6, 3],
   ['store', 11, 24, 5, 5],
   ['arcade', 63, 24, 7, 6],
   ['clinic', 71, 24, 6, 6],
-  // South: slum strip.
-  ['noodle', 1, 42, 6, 6],
-  ['pawn', 7, 42, 6, 6],
-  ['store', 13, 42, 5, 5],
-  ['apartment', 21, 42, 7, 7],
-  ['store', 28, 42, 5, 5],
-  ['arcade', 33, 42, 5, 5],
-  ['hotel', 42, 42, 7, 7],
-  ['pawn', 49, 42, 5, 6],
-  ['clinic', 54, 42, 4, 5],
-  ['store', 62, 42, 5, 5],
-  ['tower', 67, 42, 5, 9],
-  ['clinic', 72, 42, 6, 6],
+  ['hotel', 21, 25, 5, 7],
+  ['store', 52, 25, 6, 7],
+  // South, front rank (faces the back alley).
+  ['noodle', 1, 36, 6, 5],
+  ['pawn', 8, 36, 5, 5],
+  ['store', 14, 36, 4, 5],
+  ['apartment', 21, 36, 7, 5],
+  ['arcade', 29, 36, 6, 5],
+  ['hotel', 42, 36, 7, 5],
+  ['store', 50, 36, 5, 5],
+  // South, back rank (faces the south street) and the east slum towers.
+  ['arcade', 1, 43, 6, 5],
+  ['clinic', 8, 43, 5, 5],
+  ['pawn', 14, 43, 4, 5],
+  ['noodle', 21, 43, 6, 5],
+  ['store', 28, 43, 5, 5],
+  ['pawn', 34, 43, 4, 5],
+  ['pawn', 42, 43, 5, 5],
+  ['arcade', 48, 43, 6, 5],
+  ['noodle', 55, 43, 4, 5],
+  ['tower', 62, 43, 5, 9],
+  ['apartment', 68, 43, 5, 7],
+  ['clinic', 74, 43, 4, 6],
   // Gates at the north and south ends of the central avenue.
   ['gate', 36, 3, 8, 3],
   ['gate', 36, 50, 8, 3],
+];
+
+type PropRow = [PropKind, number, number];
+const PROPS: PropRow[] = [
+  ['stand', 28, 20],
+  ['fountain', 39, 21],
+  ['bench', 35, 22],
+  ['bench', 43, 22],
+  ['bench', 36, 25],
+  ['bench', 41, 25],
+  ['bench', 33, 18],
+  ['bench', 45, 18],
+  ['bench', 2, 44],
+  ['bench', 66, 26],
+  ['bench', 74, 44],
+  ['bench', 4, 17],
+  ['bench', 12, 17],
+  ['bench', 66, 16],
+  ['bench', 74, 17],
+  ['vending', 31, 23],
+  ['vending', 48, 23],
+  ['vending', 30, 18],
+  ['vending', 48, 18],
+  ['vending', 12, 26],
+  ['vending', 70, 26],
+  ['vending', 30, 44],
+  ['lamp', 6, 11],
+  ['lamp', 28, 11],
+  ['lamp', 48, 11],
+  ['lamp', 70, 11],
+  ['lamp', 6, 16],
+  ['lamp', 70, 16],
+  ['lamp', 30, 16],
+  ['lamp', 47, 16],
+  ['lamp', 30, 24],
+  ['lamp', 47, 24],
+  ['lamp', 8, 26],
+  ['lamp', 27, 26],
+  ['lamp', 48, 26],
+  ['lamp', 73, 26],
+  ['lamp', 8, 44],
+  ['lamp', 28, 44],
+  ['lamp', 48, 44],
+  ['lamp', 70, 44],
+  ['lamp', 10, 38],
+  ['lamp', 31, 38],
+  ['lamp', 52, 38],
+  ['lamp', 73, 38],
+  ['car', 10, 30],
+  ['car', 26, 30],
+  ['car', 51, 30],
+  ['car', 67, 30],
+  ['car', 24, 47],
+  ['car', 52, 47],
+  ['car', 68, 47],
+  ['car', 12, 13],
+  ['car', 45, 13],
+  ['trash', 15, 44],
+  ['trash', 35, 26],
+  ['trash', 44, 26],
+  ['trash', 62, 44],
+  ['trash', 9, 16],
+  ['trash', 65, 33],
+  ['trash', 76, 34],
+  ['trash', 19, 38],
+  ['crates', 14, 26],
+  ['crates', 45, 44],
+  ['crates', 77, 26],
+  ['crates', 23, 16],
+  ['crates', 64, 32],
+  ['crates', 69, 34],
+  ['crates', 74, 32],
+  ['crates', 72, 16],
+  ['crates', 55, 38],
 ];
 
 export function createMidway(): { map: WorldMap; buildings: BuildingPlacement[] } {
@@ -81,6 +168,7 @@ export function createMidway(): { map: WorldMap; buildings: BuildingPlacement[] 
   for (const r of MIDWAY_ROADS) {
     if (r.orient === 'v') fill(r.at, 0, r.thick, H, 'asphalt');
   }
+  fill(PLAZA.x, PLAZA.y, PLAZA.w, PLAZA.h, 'pavement');
   fill(0, 0, W, 1, 'wall');
   fill(0, H - 1, W, 1, 'wall');
   fill(0, 0, 1, H, 'wall');
@@ -95,7 +183,7 @@ export function createMidway(): { map: WorldMap; buildings: BuildingPlacement[] 
   }
 
   const props: PropPlacement[] = [];
-  const addProp = (kind: PropKind, tx: number, ty: number) => {
+  for (const [kind, tx, ty] of PROPS) {
     const foot = PROP_FOOT[kind] ?? { w: 1, h: 1 };
     props.push({ kind, tx, ty, solid: true });
     for (let j = 0; j < foot.h; j++) {
@@ -103,22 +191,7 @@ export function createMidway(): { map: WorldMap; buildings: BuildingPlacement[] 
         if (i > 0 || j > 0) props.push({ kind: 'block', tx: tx + i, ty: ty + j, solid: true });
       }
     }
-  };
-
-  addProp('stand', 28, 20);
-  addProp('fountain', 39, 20);
-  for (const [x, y] of [[26, 22], [50, 22], [3, 44], [66, 26], [74, 44]] as const) addProp('bench', x, y);
-  for (const [x, y] of [[33, 21], [46, 21], [12, 26], [70, 26], [30, 44]] as const) addProp('vending', x, y);
-  for (const x of [6, 28, 48, 70]) {
-    addProp('lamp', x, 11);
-    addProp('lamp', x, 16);
-    addProp('lamp', x, 32);
   }
-  for (const x of [8, 27, 48, 73]) addProp('lamp', x, 26);
-  for (const x of [8, 28, 48, 70]) addProp('lamp', x, 44);
-  for (const [x, y] of [[10, 30], [26, 30], [51, 30], [67, 30], [24, 47], [52, 47], [68, 47]] as const) addProp('car', x, y);
-  for (const [x, y] of [[15, 44], [35, 26], [44, 26], [62, 44], [9, 16]] as const) addProp('trash', x, y);
-  for (const [x, y] of [[14, 26], [45, 44], [77, 26], [30, 16], [64, 32]] as const) addProp('crates', x, y);
 
   return { map: new WorldMap(W, H, tiles, props), buildings };
 }

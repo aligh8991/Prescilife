@@ -25,7 +25,7 @@ import { findPath } from '../world/pathfinding';
 import { decorateStreet } from '../world/streetDecor';
 import { TILE_SIZE, type PropKind } from '../world/WorldMap';
 
-const VISIBLE_TILES_HIGH = 10;
+const VISIBLE_TILES_HIGH = 7;
 const TALK_RANGE = 40;
 
 const TALL: Partial<Record<PropKind, (seed: number) => PixelBuffer>> = {
@@ -39,14 +39,15 @@ const TALL: Partial<Record<PropKind, (seed: number) => PixelBuffer>> = {
   crates: drawCrates,
 };
 
+// Overhead cables strung across the street gaps: x1, y1, x2, y2, sag (pixels).
 const CABLES: Array<[number, number, number, number, number]> = [
-  [480, 190, 736, 205, 16],
-  [480, 700, 736, 712, 14],
-  [480, 1250, 736, 1262, 14],
-  [1824, 190, 2048, 204, 16],
-  [1824, 700, 2048, 714, 14],
-  [1824, 1250, 2048, 1262, 14],
-  [1152, 210, 1408, 226, 18],
+  [480, 905, 736, 915, 14],
+  [1152, 900, 1408, 912, 16],
+  [1824, 905, 2048, 915, 14],
+  [480, 420, 736, 430, 14],
+  [1824, 420, 2048, 428, 14],
+  [480, 1475, 736, 1485, 14],
+  [1824, 1475, 2048, 1485, 14],
 ];
 
 function drawCables(g: Graphics): void {
@@ -80,7 +81,7 @@ export function createGameScene(ctx: GameContext): Scene {
   container.addChild(world, ui);
 
   const ground = new Sprite(
-    cache.getFromCanvas('ground:midway:v2', () =>
+    cache.getFromCanvas('ground:midway:v3', () =>
       bakeGround(map, STREET_MAKERS, (g2d) => decorateStreet(g2d, map, MIDWAY_ROADS, MIDWAY_MANHOLES)),
     ),
   );

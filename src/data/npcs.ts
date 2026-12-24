@@ -140,7 +140,7 @@ const juno: NpcDef = {
   name: 'Juno',
   role: 'Courier',
   appearance: { skin: 0xb67a56, hair: PALETTE.cyan, jacket: 0x1f4a55, pants: 0x3a3a3f, accent: PALETTE.magenta, cyberEye: false, cyberArm: true, hairStyle: 2, jacketStyle: 0 },
-  schedule: [{ from: 7, to: 22, spot: t(3, 28), patrol: [t(3, 28), t(76, 28), t(76, 29), t(3, 29)] }],
+  schedule: [{ from: 7, to: 22, spot: t(3, 31), patrol: [t(3, 31), t(76, 31)] }],
   start: (_hour, f) => (f === 0 ? 'intro' : 'day'),
   dialogue: {
     intro: {
