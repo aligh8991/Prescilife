@@ -1,6 +1,5 @@
 import { drawAsphaltFancy, drawPavementFancy } from '../art/tiles/street';
 import { drawDoor } from '../art/tiles/interior';
-import { drawWallPanel } from '../art/tiles/tiles';
 import type { PixelBuffer } from '../art/primitives/PixelBuffer';
 import { TILE_SIZE, type TileKind, type WorldMap } from './WorldMap';
 
@@ -14,7 +13,7 @@ export type TileMakers = Partial<Record<TileKind, TileMaker>>;
 export const STREET_MAKERS: TileMakers = {
   asphalt: { variants: 12, draw: drawAsphaltFancy },
   pavement: { variants: 10, draw: drawPavementFancy },
-  wall: { variants: 1, draw: drawWallPanel },
+  wall: { variants: 10, draw: drawPavementFancy },
   door: { variants: 1, draw: drawDoor },
 };
 

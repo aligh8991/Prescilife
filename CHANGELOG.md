@@ -1,17 +1,19 @@
 # Changelog
 
+## 0.6.2 - Graphics A2b
+- Removed the black backdrop behind buildings; sprites are transparent and the street shows behind setbacks.
+- New glass curtain-wall corp towers: tinted glass with sky gradient, spandrel bands, mullion grid, LED floor strips, diagonal glare, lit offices, glass lobby with canopy, rooftop hologram rings and spires.
+- Smoked-glass residential towers with neon fins.
+- Denser cyberpunk signage: stacked neon plaques, holographic ad panels, billboards, blade signs, cables with beads, steam vents.
+
 ## 0.6.1 - Graphics A2
-- Cyberpunk building generator: stepped tiers with setbacks over a dim skyline backdrop, side shading, roof clutter (tanks, antennas, rooftop neon signs), pipes, AC stacks, fire escapes, scaffolding, billboards, vertical neon blade signs, neon tubes on glass towers, light spill onto walls, crowded shopfronts, rust and patches on slum buildings.
+- Stepped tiers, roof clutter, pipes, fire escapes, scaffolding, neon spill.
 
 ## 0.6.0 - Graphics A
-- Midway doubled to 80x52 with a planned layout: plaza, avenue, cross streets, gates.
-- Procedural building generator, street tile variety, curbs, lane markings, crosswalks, manholes.
-- Street props: fountain, parked cars with underglow, trash, crates, hanging cables.
-- Decorate bar reorganized into Furniture / Decor / Room tabs.
-- NPC spots moved to the new map.
+- Midway doubled to 80x52, building generator, street variety, props, decorate tabs.
 
 ## 0.5.0 - Milestone 5
-- Day clock, five NPCs with schedules and dialogue, noodle stand, benches, street lamps.
+- Day clock, five NPCs with schedules and dialogue.
 
 ## 0.4.0 - Milestone 4
 - Walk cycle, title and saves, character creator, apartment decorating.

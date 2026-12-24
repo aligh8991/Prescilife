@@ -38,6 +38,8 @@ interface Style {
   glow: number;
   crowd: number;
   tiers: boolean;
+  glass1?: number;
+  glass2?: number;
 }
 
 const STYLES: Record<BuildingKind, Style> = {
@@ -48,8 +50,8 @@ const STYLES: Record<BuildingKind, Style> = {
   store: { wall: 0x3a5a7a, trim: 0x182838, accent: PALETTE.cyan, accent2: PALETTE.magenta, material: 'concrete', lit: 0.5, balconies: false, glow: 0xcff8ff, crowd: 0.5, tiers: false },
   hotel: { wall: 0x4a2a6a, trim: 0x1c1030, accent: PALETTE.magenta, accent2: PALETTE.cyan, material: 'concrete', lit: 0.55, balconies: true, glow: 0xffa0f0, crowd: 0.6, tiers: true },
   apartment: { wall: 0x4a4e6a, trim: 0x1c1e30, accent: PALETTE.cyan, accent2: 0xffe45e, material: 'concrete', lit: 0.45, balconies: true, glow: 0xffe9a0, crowd: 0.85, tiers: true },
-  tower: { wall: 0x2a3050, trim: 0x10142a, accent: PALETTE.magenta, accent2: PALETTE.cyan, material: 'glass', lit: 0.55, balconies: false, glow: 0xa0e8ff, crowd: 0.5, tiers: true },
-  corp: { wall: 0x1f5a6a, trim: 0x0c2630, accent: PALETTE.cyan, accent2: PALETTE.magenta, material: 'glass', lit: 0.65, balconies: false, glow: 0xc8ffff, crowd: 0.3, tiers: true },
+  tower: { wall: 0x2a3050, trim: 0x10142a, accent: PALETTE.magenta, accent2: PALETTE.cyan, material: 'glass', lit: 0.5, balconies: false, glow: 0xa0e8ff, crowd: 0.5, tiers: true, glass1: 0x7a68d8, glass2: 0x1a1a5a },
+  corp: { wall: 0x1f5a6a, trim: 0x0c2630, accent: PALETTE.cyan, accent2: PALETTE.magenta, material: 'glass', lit: 0.55, balconies: false, glow: 0xffe9a0, crowd: 0.3, tiers: true, glass1: 0x8adcf8, glass2: 0x1f6a9a },
   gate: { wall: 0x3a3a46, trim: 0x15151c, accent: PALETTE.magenta, accent2: PALETTE.cyan, material: 'concrete', lit: 0, balconies: false, glow: 0xff5a5a, crowd: 0, tiers: false },
 };
 
@@ -94,7 +96,9 @@ function neonSign(b: PixelBuffer, r: Rng, x: number, y: number, w: number, h: nu
   b.rect(x, y + h - 1, w, 1, color);
   b.rect(x, y, 1, h, color);
   b.rect(x + w - 1, y, 1, h, color);
-  if (vertical) {
+  if (h < 14) {
+    for (let gx = x + 3; gx + 5 < x + w - 2; gx += 7) if (r.next() < 0.7) b.rect(gx, y + 3, 4, h - 6, color);
+  } else if (vertical) {
     for (let gy = y + 3; gy + 10 < y + h - 2; gy += 13) glyph(b, r, x + Math.floor((w - 6) / 2), gy, 6, 10, color);
   } else {
     for (let gx = x + 3; gx + 8 < x + w - 2; gx += 10) glyph(b, r, gx, y + Math.floor((h - 10) / 2), 6, 10, color);
@@ -123,6 +127,47 @@ function billboard(b: PixelBuffer, r: Rng, x: number, y: number, w: number, h: n
   b.rect(x + Math.floor(w * 0.58), y + 5, Math.floor(w * 0.3), 3, 0xffffff);
   b.rect(x + Math.floor(w * 0.58), y + 11, Math.floor(w * 0.22), 2, mix(c1, 0xffffff, 0.6));
   glowAround(b, x - 1, y - 1, w + 2, h + 2, c1, 5);
+}
+
+function holoAd(b: PixelBuffer, x: number, y: number, w: number, h: number, color: number): void {
+  for (let py = y; py < y + h; py++) {
+    for (let px = x; px < x + w; px++) {
+      const c = b.get(px, py);
+      if (c !== null) b.set(px, py, mix(c, color, (py & 1) === 0 ? 0.5 : 0.22));
+    }
+  }
+  b.rect(x, y, w, 1, color);
+  b.rect(x, y + h - 1, w, 1, color);
+  b.rect(x, y, 1, 4, color);
+  b.rect(x + w - 1, y + h - 4, 1, 4, color);
+  b.ellipse(x + Math.floor(w / 2), y + h * 0.4, w * 0.18, h * 0.22, mix(color, 0xffffff, 0.55));
+  b.rect(x + 4, y + h - 8, Math.floor(w * 0.6), 2, mix(color, 0xffffff, 0.7));
+  b.rect(x + 4, y + h - 5, Math.floor(w * 0.4), 1, color);
+  glowAround(b, x, y, w, h, color, 4);
+}
+
+function cable(b: PixelBuffer, x1: number, y1: number, x2: number, y2: number, sag: number, bead: number): void {
+  const n = Math.max(8, Math.abs(x2 - x1));
+  for (let i = 0; i <= n; i++) {
+    const t = i / n;
+    b.set(x1 + (x2 - x1) * t, y1 + (y2 - y1) * t + sag * 4 * t * (1 - t), 0x0b0820);
+  }
+  for (let i = 2; i < n; i += 14) {
+    const t = i / n;
+    b.set(x1 + (x2 - x1) * t, y1 + (y2 - y1) * t + sag * 4 * t * (1 - t), bead);
+  }
+}
+
+function steam(b: PixelBuffer, x: number, y: number): void {
+  for (let i = 0; i < 18; i++) {
+    const sy = y - i;
+    const sx = x + Math.round(Math.sin(i * 0.7) * 2);
+    if (bayer(sx, sy) > i / 22) b.set(sx, sy, mix(DEEP, 0xffffff, 0.4 * (1 - i / 22)));
+  }
+}
+
+function ring(b: PixelBuffer, cx: number, cy: number, rx: number, ry: number, color: number): void {
+  for (let a = 0; a < Math.PI * 2; a += 0.05) b.set(cx + Math.cos(a) * rx, cy + Math.sin(a) * ry, color);
 }
 
 function fireEscape(b: PixelBuffer, x: number, y0: number, y1: number): void {
@@ -160,13 +205,10 @@ function antenna(b: PixelBuffer, x: number, y: number, h: number): void {
 }
 
 function drawWindow(b: PixelBuffer, r: Rng, st: Style, x: number, y: number, w: number, h: number): void {
-  const glass = st.material === 'glass';
   b.rect(x - 1, y - 1, w + 2, h + 2, st.trim);
   if (r.next() < st.lit) {
-    const pool = [...LIGHTS, st.accent, st.accent2];
-    const col = r.pick(pool);
+    const col = r.pick([...LIGHTS, st.accent, st.accent2]);
     b.rect(x, y, w, h, (px, py, _nx, ny) => mix(col, DEEP, 0.12 + 0.35 * ((ny + 1) / 2) + (bayer(px, py) - 0.5) * 0.1));
-    if (glass) b.rect(x, y, w, 3, mix(col, 0xffffff, 0.25));
     if (r.next() < 0.3) {
       const sx = x + 2 + r.int(Math.max(1, w - 6));
       b.rect(sx, y + h - 8, 3, 8, mix(col, DEEP, 0.8));
@@ -181,15 +223,13 @@ function drawWindow(b: PixelBuffer, r: Rng, st: Style, x: number, y: number, w: 
       mix(0x0b0820, st.accent, 0.06 + 0.1 * (1 - (ny + 1) / 2) + (bayer(px, py) > 0.75 ? 0.05 : 0)),
     );
   }
-  if (glass) b.line(x + 2, y + h - 2, x + w - 3, y + 2, mix(0x0b0820, 0xffffff, 0.22));
   b.rect(x - 2, y + h + 1, w + 4, 2, mix(st.trim, 0xffffff, 0.25));
 }
 
 function windows(b: PixelBuffer, r: Rng, st: Style, x0: number, x1: number, top: number, bottom: number): void {
-  const glass = st.material === 'glass';
-  const winW = glass ? 14 : 12;
-  const winH = glass ? 20 : 16;
-  const pitchX = winW + (glass ? 4 : 10);
+  const winW = 12;
+  const winH = 16;
+  const pitchX = winW + 10;
   const usable = x1 - x0 - 16;
   const cols = Math.max(1, Math.floor(usable / pitchX));
   const padX = x0 + 6 + Math.floor((usable - (cols * pitchX - (pitchX - winW))) / 2);
@@ -205,15 +245,59 @@ function windows(b: PixelBuffer, r: Rng, st: Style, x0: number, x1: number, top:
     }
     b.rect(x0, y + winH + 8, x1 - x0 - 8, 1, mix(st.wall, DEEP, 0.5));
   }
-  if (glass) {
-    for (let c = 0; c <= cols; c += 2) b.rect(padX + c * pitchX - 4, top - 4, 1, Math.max(0, bottom - top + 4), mix(st.accent, DEEP, 0.55));
+}
+
+function glassSlab(b: PixelBuffer, r: Rng, st: Style, x0: number, x1: number, y0: number, y1: number, bottom: number): void {
+  const g1 = st.glass1 ?? st.wall;
+  const g2 = st.glass2 ?? st.wall;
+  const w = x1 - x0;
+  const hh = y1 - y0;
+  b.rect(x0, y0, w, hh, (x, y, _nx, ny) => mix(g1, g2, Math.min(1, Math.max(0, ((ny + 1) / 2) * 1.1 + (bayer(x, y) - 0.5) * 0.08))));
+  const fh = 18;
+  const sp = 5;
+  const mw = 12;
+  const bodyTop = y0 + 12;
+  for (let y = bodyTop; y + fh <= bottom; y += fh) {
+    for (let x = x0 + 4; x + mw <= x1 - 12; x += mw) {
+      if (r.next() < st.lit) {
+        const col = r.pick([0xffe9a0, 0xffd070, st.accent, st.accent2, 0xcff8ff]);
+        b.rect(x + 1, y + 1, mw - 2, fh - sp - 2, (px, py, _nx, ny) => mix(col, g2, 0.38 + 0.4 * ((ny + 1) / 2) + (bayer(px, py) - 0.5) * 0.08));
+      }
+    }
+    b.rect(x0, y + fh - sp, w - 8, sp, mix(g2, DEEP, 0.45));
+    b.rect(x0, y + fh - sp, w - 8, 1, mix(g1, 0xffffff, 0.35));
+    if (((y - bodyTop) / fh) % 3 === 2) b.rect(x0, y + fh - 2, w - 8, 1, st.accent);
   }
+  for (let x = x0 + 4, i = 0; x <= x1 - 12; x += mw, i++) {
+    b.rect(x, bodyTop, 1, Math.max(0, bottom - bodyTop), i % 4 === 0 ? mix(st.accent, 0xffffff, 0.35) : mix(g1, 0xffffff, 0.4));
+  }
+  for (let y = y0 + 10; y < bottom; y++) {
+    for (let x = x0; x < x1 - 8; x++) {
+      if ((((x - Math.floor(y * 0.75)) % 56) + 56) % 56 < 9) {
+        const c = b.get(x, y);
+        if (c !== null) b.set(x, y, mix(c, 0xe8faff, 0.14));
+      }
+    }
+  }
+  b.rect(x1 - 8, y0, 8, hh, (x, y) => (bayer(x, y) > 0.4 ? mix(g2, DEEP, 0.6) : mix(g2, DEEP, 0.45)));
+  b.rect(x0, y0, 1, hh, mix(g1, 0xffffff, 0.5));
+  b.rect(x0, y0, w, 9, shadeFill(makeRamp(mix(st.trim, 0x8aa0b8, 0.4))));
+  b.rect(x0, y0 + 9, w, 1, st.accent);
+  glowAround(b, x0, y0 + 9, w, 1, st.accent, 3);
 }
 
 function details(b: PixelBuffer, r: Rng, st: Style, spec: BuildingSpec, x0: number, x1: number, top: number, bottom: number): void {
   const w = x1 - x0;
   const span = bottom - top;
   if (span < 40 || w < 40) return;
+  if (st.material === 'glass') {
+    tube(b, x0 + 3, top + 10, bottom - 8, st.accent);
+    tube(b, x1 - 11, top + 10, bottom - 8, st.accent2);
+    if (spec.kind === 'tower' && w >= 100 && span > 90) {
+      holoAd(b, x0 + 14 + r.int(Math.max(1, w - 70)), top + 30, 24, 32, r.pick([PALETTE.cyan, PALETTE.magenta]));
+    }
+    return;
+  }
   const metal = shadeFill(RAMPS.metal);
   for (let i = 0; i < Math.round(st.crowd * 3); i++) {
     const px = x0 + 10 + r.int(Math.max(1, w - 30));
@@ -226,23 +310,37 @@ function details(b: PixelBuffer, r: Rng, st: Style, spec: BuildingSpec, x0: numb
     b.rect(ax, ay, 10, 7, metal);
     b.rect(ax + 2, ay + 2, 6, 1, RAMPS.dark);
   }
-  if (st.material !== 'glass' && st.crowd > 0.5 && span > 70 && r.next() < 0.8) {
+  if (st.crowd > 0.5 && span > 70 && r.next() < 0.8) {
     fireEscape(b, x1 - 44 - r.int(Math.max(1, Math.min(20, w - 60))), top + 12, bottom - 4);
   }
-  if (st.material !== 'glass' && span > 80 && r.next() < 0.25) {
+  if (span > 80 && r.next() < 0.25) {
     scaffold(b, x0 + 8 + r.int(Math.max(1, w - 60)), top + 16, 36 + r.int(16), Math.min(span - 24, 64));
   }
-  if (st.material === 'glass') {
-    tube(b, x0 + 3, top + 10, bottom - 8, st.accent);
-    tube(b, x1 - 11, top + 10, bottom - 8, st.accent2);
-  }
   if (spec.kind === 'hotel' && span > 60) neonSign(b, r, x1 - 26, top + 12, 12, Math.min(84, span - 20), st.accent, true);
-  if (w >= 100 && spec.kind !== 'corp' && r.next() < 0.5) {
+  if (w >= 100 && r.next() < 0.5) {
     billboard(b, r, x0 + 12 + r.int(Math.max(1, w - 70)), top + 20, 40 + r.int(14), 26);
   }
+  const n = 2 + Math.round(st.crowd * 4);
+  for (let i = 0; i < n; i++) {
+    const sw = 18 + r.int(18);
+    const sx = x0 + 6 + r.int(Math.max(1, w - sw - 18));
+    const sy = top + 14 + r.int(Math.max(1, span - 30));
+    neonSign(b, r, sx, sy, sw, 8 + r.int(4), r.pick(NEON_PICK));
+  }
+  if (w >= 100 && r.next() < 0.6) {
+    holoAd(b, x0 + 10 + r.int(Math.max(1, w - 50)), top + 30 + r.int(Math.max(1, span - 70)), 24, 32, r.pick([PALETTE.cyan, PALETTE.magenta]));
+  }
+  const cy1 = top + 10 + r.int(Math.max(1, Math.floor(span / 2)));
+  cable(b, x0 + 6, cy1, x1 - 10, cy1 + 10 + r.int(20), 10 + r.int(10), r.pick(NEON_PICK));
+  if (st.crowd > 0.6 && r.next() < 0.7) steam(b, x0 + 14 + r.int(Math.max(1, w - 30)), top + 40 + r.int(Math.max(1, span - 60)));
 }
 
 function drawSlab(b: PixelBuffer, r: Rng, st: Style, spec: BuildingSpec, x0: number, x1: number, y0: number, y1: number, winBottom: number, detailBottom: number): void {
+  if (st.material === 'glass') {
+    glassSlab(b, r, st, x0, x1, y0, y1, winBottom);
+    details(b, r, st, spec, x0, x1, y0 + 12, detailBottom);
+    return;
+  }
   const w = x1 - x0;
   const wall = makeRamp(st.wall);
   const trimR = makeRamp(st.trim);
@@ -274,8 +372,17 @@ function drawSlab(b: PixelBuffer, r: Rng, st: Style, spec: BuildingSpec, x0: num
 
 function rooftop(b: PixelBuffer, r: Rng, st: Style, spec: BuildingSpec, x0: number, x1: number): void {
   const w = x1 - x0;
+  const cx = x0 + Math.floor(w / 2);
+  if (spec.kind === 'corp') {
+    for (let i = 0; i < 3; i++) ring(b, cx, 22 - i * 6, 18 - i * 4, 4 - i, i % 2 === 0 ? st.accent : st.accent2);
+    for (let y = 0; y < 18; y++) if (bayer(cx, y) > y / 30) b.set(cx + (y & 1), y, mix(DEEP, st.accent, 0.8));
+    glowAround(b, cx - 18, 4, 36, 20, st.accent, 4);
+    antenna(b, x0 + 8, TOP_Y, 18);
+    antenna(b, x1 - 12, TOP_Y, 14);
+    return;
+  }
   const metal = RAMPS.metal[2]!;
-  if (spec.kind === 'corp' || spec.kind === 'arcade' || spec.kind === 'hotel' || spec.kind === 'noodle') {
+  if (spec.kind === 'tower' || spec.kind === 'arcade' || spec.kind === 'hotel' || spec.kind === 'noodle') {
     const sw = Math.min(w - 24, 88);
     const sx = x0 + Math.floor((w - sw) / 2);
     neonSign(b, r, sx, 6, sw, 18, st.accent);
@@ -299,6 +406,25 @@ function drawGate(b: PixelBuffer, r: Rng, W: number, H: number): void {
   glowAround(b, 0, 14, W, 2, PALETTE.magenta, 4);
 }
 
+function lobby(b: PixelBuffer, r: Rng, st: Style, W: number, H: number, gy: number): void {
+  const g1 = st.glass1 ?? st.wall;
+  const g2 = st.glass2 ?? st.wall;
+  b.rect(0, gy, W, GROUND, (x, y, _nx, ny) => mix(mix(st.glow, g1, 0.5), g2, ((ny + 1) / 2) * 0.9 + (bayer(x, y) - 0.5) * 0.1));
+  for (let x = 6; x < W - 6; x += 32) b.rect(x, gy + 10, 3, GROUND - 16, shadeFill(RAMPS.metal));
+  for (let x = 14; x < W - 20; x += 24 + r.int(20)) {
+    b.rect(x, gy + GROUND - 26, 4, 18, mix(st.glow, DEEP, 0.7));
+    b.ellipse(x + 2, gy + GROUND - 29, 3, 3, mix(st.glow, DEEP, 0.7));
+  }
+  b.rect(6, gy + 4, W - 12, 6, shadeFill(RAMPS.metal));
+  b.rect(6, gy + 10, W - 12, 1, st.accent);
+  glowAround(b, 6, gy + 10, W - 12, 1, st.accent, 4);
+  const dx = Math.floor(W / 2) - 20;
+  b.rect(dx - 2, gy + 14, 44, GROUND - 20, DEEP);
+  b.rect(dx, gy + 16, 40, GROUND - 24, mix(st.glow, DEEP, 0.2));
+  b.rect(dx + 19, gy + 16, 2, GROUND - 24, RAMPS.dark);
+  b.rect(0, H - 6, W, 6, shadeFill(RAMPS.metal));
+}
+
 export function drawBuilding(spec: BuildingSpec): PixelBuffer {
   const W = spec.w * 32;
   const H = spec.h * 32;
@@ -306,15 +432,12 @@ export function drawBuilding(spec: BuildingSpec): PixelBuffer {
   const r = createRng(spec.seed * 977 + spec.w * 31 + spec.h * 7);
   const b = new PixelBuffer(W, H);
 
-  b.rect(0, 0, W, H, (x, y, _nx, ny) => mix(0x1a1240, 0x07041a, ((ny + 1) / 2) * 0.8 + (bayer(x, y) - 0.5) * 0.15));
-  for (let i = 0; i < Math.floor(W / 10); i++) {
-    b.rect(r.int(W), r.int(H), 2, 3, mix(0x07041a, r.pick(LIGHTS), 0.35));
-  }
   if (spec.kind === 'gate') {
     drawGate(b, r, W, H);
     return b;
   }
 
+  const glass = st.material === 'glass';
   const tall = spec.h >= 7 && st.tiers;
   const snap = (v: number) => Math.round(v / 8) * 8;
   const baseY = tall ? TOP_Y + snap((H - TOP_Y) * 0.55) : TOP_Y;
@@ -333,60 +456,62 @@ export function drawBuilding(spec: BuildingSpec): PixelBuffer {
       cx1 = W - inset2;
     }
     const midY = TOP_Y + snap((H - TOP_Y) * 0.28);
-    const mx0 = inset1;
-    const mx1 = Math.min(W, W - inset1 + shift);
     drawSlab(b, r, st, spec, cx0, cx1, TOP_Y, H, midY - 6, midY - 4);
-    drawSlab(b, r, st, spec, mx0, mx1, midY, H, baseY - 6, baseY - 4);
+    drawSlab(b, r, st, spec, inset1, Math.min(W, W - inset1 + shift), midY, H, baseY - 6, baseY - 4);
     topX0 = cx0;
     topX1 = cx1;
   }
-  drawSlab(b, r, st, spec, 0, W, baseY, H, gy - 16, gy - 4);
+  drawSlab(b, r, st, spec, 0, W, baseY, H, glass ? gy - 6 : gy - 16, gy - 4);
   rooftop(b, r, st, spec, topX0, topX1);
 
   const metal = shadeFill(RAMPS.metal);
-  b.rect(0, gy, W, GROUND, shadeFill(makeRamp(mix(st.wall, DEEP, 0.45))));
   const awY = gy + 2;
-  for (let x = 0; x < W; x += 8) {
-    b.rect(x, awY, 8, 10, shadeFill(makeRamp((Math.floor(x / 8) & 1) === 0 ? st.accent : mix(st.accent2, DEEP, 0.4))));
-  }
-  b.rect(0, awY + 10, W, 2, mix(DEEP, st.accent, 0.5));
-  glowAround(b, 0, awY + 10, W, 2, st.accent, 5);
-
   const hasDoor = spec.doorTx !== undefined;
   const doorW = hasDoor ? 64 : 24;
   const doorX = hasDoor ? spec.doorTx! * 32 : Math.floor(W / 2) - 12;
   const doorY = gy + 14;
   const doorH = GROUND - 20;
-  const leftW = doorX - 6 - 8;
-  const rightX = doorX + doorW + 8;
-  const rightW = W - rightX - 6;
-  for (const [wx, ww] of [[6, leftW], [rightX, rightW]] as const) {
-    if (ww < 8) continue;
-    b.rect(wx - 1, doorY - 1, ww + 2, doorH + 2, DEEP);
-    b.rect(wx, doorY, ww, doorH, (px, py, _nx, ny) => mix(st.glow, DEEP, 0.25 + 0.3 * ((ny + 1) / 2) + (bayer(px, py) - 0.5) * 0.12));
-    if (spec.kind === 'arcade') {
-      for (let sx = wx + 3; sx + 8 < wx + ww; sx += 12) {
-        const c = r.pick(NEON_PICK);
-        b.rect(sx, doorY + 4, 8, doorH - 10, DEEP);
-        b.rect(sx + 1, doorY + 5, 6, doorH - 14, c);
-      }
-    } else {
-      for (let sx = wx + 3; sx + 6 < wx + ww; sx += 9 + r.int(5)) {
-        const sh = 6 + r.int(8);
-        b.rect(sx, doorY + doorH - sh - 2, 6, sh, mix(st.glow, DEEP, 0.75));
-      }
+
+  if (spec.kind === 'corp') {
+    lobby(b, r, st, W, H, gy);
+  } else {
+    b.rect(0, gy, W, GROUND, shadeFill(makeRamp(mix(st.wall, DEEP, 0.45))));
+    for (let x = 0; x < W; x += 8) {
+      b.rect(x, awY, 8, 10, shadeFill(makeRamp((Math.floor(x / 8) & 1) === 0 ? st.accent : mix(st.accent2, DEEP, 0.4))));
     }
-    b.rect(wx, doorY, ww, 2, mix(st.accent, DEEP, 0.4));
-    glowAround(b, wx - 1, doorY - 1, ww + 2, doorH + 2, st.glow, 3);
-    if (st.material === 'rust') for (let bx = wx + 2; bx < wx + ww; bx += 6) b.rect(bx, doorY, 1, doorH, DEEP);
+    b.rect(0, awY + 10, W, 2, mix(DEEP, st.accent, 0.5));
+    glowAround(b, 0, awY + 10, W, 2, st.accent, 5);
+    const leftW = doorX - 6 - 8;
+    const rightX = doorX + doorW + 8;
+    const rightW = W - rightX - 6;
+    for (const [wx, ww] of [[6, leftW], [rightX, rightW]] as const) {
+      if (ww < 8) continue;
+      b.rect(wx - 1, doorY - 1, ww + 2, doorH + 2, DEEP);
+      b.rect(wx, doorY, ww, doorH, (px, py, _nx, ny) => mix(st.glow, DEEP, 0.25 + 0.3 * ((ny + 1) / 2) + (bayer(px, py) - 0.5) * 0.12));
+      if (spec.kind === 'arcade') {
+        for (let sx = wx + 3; sx + 8 < wx + ww; sx += 12) {
+          const c = r.pick(NEON_PICK);
+          b.rect(sx, doorY + 4, 8, doorH - 10, DEEP);
+          b.rect(sx + 1, doorY + 5, 6, doorH - 14, c);
+        }
+      } else {
+        for (let sx = wx + 3; sx + 6 < wx + ww; sx += 9 + r.int(5)) {
+          const sh = 6 + r.int(8);
+          b.rect(sx, doorY + doorH - sh - 2, 6, sh, mix(st.glow, DEEP, 0.75));
+        }
+      }
+      b.rect(wx, doorY, ww, 2, mix(st.accent, DEEP, 0.4));
+      glowAround(b, wx - 1, doorY - 1, ww + 2, doorH + 2, st.glow, 3);
+      if (st.material === 'rust') for (let bx = wx + 2; bx < wx + ww; bx += 6) b.rect(bx, doorY, 1, doorH, DEEP);
+    }
+    b.rect(doorX - 2, doorY - 2, doorW + 4, doorH + 4, mix(st.accent, DEEP, 0.5));
+    b.rect(doorX, doorY, doorW, doorH, metal);
+    b.rect(doorX + 3, doorY + 3, doorW - 6, doorH - 12, (px, py, _nx, ny) => mix(st.glow, DEEP, 0.35 + 0.25 * ((ny + 1) / 2) + (bayer(px, py) - 0.5) * 0.1));
+    if (hasDoor) b.rect(doorX + doorW / 2 - 1, doorY + 3, 2, doorH - 12, RAMPS.dark);
+    b.rect(doorX + doorW - 7, doorY + Math.floor(doorH / 2), 2, 6, st.accent);
+    b.rect(0, H - 6, W, 6, shadeFill(makeRamp(mix(st.wall, DEEP, 0.7))));
+    b.rect(0, H - 6, W, 1, makeRamp(st.trim)[4]!);
   }
-  b.rect(doorX - 2, doorY - 2, doorW + 4, doorH + 4, mix(st.accent, DEEP, 0.5));
-  b.rect(doorX, doorY, doorW, doorH, metal);
-  b.rect(doorX + 3, doorY + 3, doorW - 6, doorH - 12, (px, py, _nx, ny) => mix(st.glow, DEEP, 0.35 + 0.25 * ((ny + 1) / 2) + (bayer(px, py) - 0.5) * 0.1));
-  if (hasDoor) b.rect(doorX + doorW / 2 - 1, doorY + 3, 2, doorH - 12, RAMPS.dark);
-  b.rect(doorX + doorW - 7, doorY + Math.floor(doorH / 2), 2, 6, st.accent);
-  b.rect(0, H - 6, W, 6, shadeFill(makeRamp(mix(st.wall, DEEP, 0.7))));
-  b.rect(0, H - 6, W, 1, makeRamp(st.trim)[4]!);
 
   const signW = Math.min(W - 16, 104);
   neonSign(b, r, Math.floor((W - signW) / 2), gy - 12, signW, 14, st.accent);
