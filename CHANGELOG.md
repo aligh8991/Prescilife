@@ -1,10 +1,11 @@
 # Changelog
 
-## 0.7.0 - Graphics A3
-- Midway layout redone: curved avenue and streets with consistent widths, diagonal plaza lane, dead-end alleys, varied lot sizes and gaps, staggered buildings, open plaza.
-- Map is now stored as readable ground rows plus building and prop tables in `midway.ts`.
-- Lane dashes follow the road centre lines and skip junctions.
-- Props (lamps, cars, benches, vending, crates, trash) redistributed along the new streets.
+## 0.7.1 - Manhattan blocks
+- Reverted to the ordered grid (three streets, three avenues) and filled the four city blocks edge to edge with 1-tile alleys.
+- 27 buildings in zones: corp and towers north, home and shops around the open plaza in the middle, slum strip south, gates at both ends of the central avenue.
+- Crosswalks, lane markings and curbs restored.
+
+## 0.7.0 - Graphics A3 (organic layout, superseded)
 
 ## 0.6.3 - Graphics A2c
 - Straight-sided buildings with diagrid, spine, belt bands and piers.
