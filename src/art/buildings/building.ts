@@ -37,22 +37,21 @@ interface Style {
   balconies: boolean;
   glow: number;
   crowd: number;
-  tiers: boolean;
   glass1?: number;
   glass2?: number;
 }
 
 const STYLES: Record<BuildingKind, Style> = {
-  noodle: { wall: 0x5a2a3a, trim: 0x2a1020, accent: 0xff6a3d, accent2: PALETTE.magenta, material: 'rust', lit: 0.5, balconies: false, glow: 0xffb36a, crowd: 0.8, tiers: false },
-  clinic: { wall: 0x6a8a86, trim: 0x2a3a3a, accent: 0x3dff9a, accent2: PALETTE.cyan, material: 'concrete', lit: 0.45, balconies: false, glow: 0xb8ffe8, crowd: 0.4, tiers: false },
-  arcade: { wall: 0x2a1a5a, trim: 0x120a30, accent: PALETTE.magenta, accent2: PALETTE.cyan, material: 'concrete', lit: 0.6, balconies: false, glow: 0xff7ae8, crowd: 0.7, tiers: false },
-  pawn: { wall: 0x5a4a3a, trim: 0x261c14, accent: 0xffe45e, accent2: 0xff6a3d, material: 'rust', lit: 0.35, balconies: false, glow: 0xffd88a, crowd: 0.9, tiers: false },
-  store: { wall: 0x3a5a7a, trim: 0x182838, accent: PALETTE.cyan, accent2: PALETTE.magenta, material: 'concrete', lit: 0.5, balconies: false, glow: 0xcff8ff, crowd: 0.5, tiers: false },
-  hotel: { wall: 0x4a2a6a, trim: 0x1c1030, accent: PALETTE.magenta, accent2: PALETTE.cyan, material: 'concrete', lit: 0.55, balconies: true, glow: 0xffa0f0, crowd: 0.6, tiers: true },
-  apartment: { wall: 0x4a4e6a, trim: 0x1c1e30, accent: PALETTE.cyan, accent2: 0xffe45e, material: 'concrete', lit: 0.45, balconies: true, glow: 0xffe9a0, crowd: 0.85, tiers: true },
-  tower: { wall: 0x2a3050, trim: 0x10142a, accent: PALETTE.magenta, accent2: PALETTE.cyan, material: 'glass', lit: 0.5, balconies: false, glow: 0xa0e8ff, crowd: 0.5, tiers: true, glass1: 0x7a68d8, glass2: 0x1a1a5a },
-  corp: { wall: 0x1f5a6a, trim: 0x0c2630, accent: PALETTE.cyan, accent2: PALETTE.magenta, material: 'glass', lit: 0.55, balconies: false, glow: 0xffe9a0, crowd: 0.3, tiers: true, glass1: 0x8adcf8, glass2: 0x1f6a9a },
-  gate: { wall: 0x3a3a46, trim: 0x15151c, accent: PALETTE.magenta, accent2: PALETTE.cyan, material: 'concrete', lit: 0, balconies: false, glow: 0xff5a5a, crowd: 0, tiers: false },
+  noodle: { wall: 0x5a2a3a, trim: 0x2a1020, accent: 0xff6a3d, accent2: PALETTE.magenta, material: 'rust', lit: 0.5, balconies: false, glow: 0xffb36a, crowd: 0.8 },
+  clinic: { wall: 0x6a8a86, trim: 0x2a3a3a, accent: 0x3dff9a, accent2: PALETTE.cyan, material: 'concrete', lit: 0.45, balconies: false, glow: 0xb8ffe8, crowd: 0.4 },
+  arcade: { wall: 0x2a1a5a, trim: 0x120a30, accent: PALETTE.magenta, accent2: PALETTE.cyan, material: 'concrete', lit: 0.6, balconies: false, glow: 0xff7ae8, crowd: 0.7 },
+  pawn: { wall: 0x5a4a3a, trim: 0x261c14, accent: 0xffe45e, accent2: 0xff6a3d, material: 'rust', lit: 0.35, balconies: false, glow: 0xffd88a, crowd: 0.9 },
+  store: { wall: 0x3a5a7a, trim: 0x182838, accent: PALETTE.cyan, accent2: PALETTE.magenta, material: 'concrete', lit: 0.5, balconies: false, glow: 0xcff8ff, crowd: 0.5 },
+  hotel: { wall: 0x4a2a6a, trim: 0x1c1030, accent: PALETTE.magenta, accent2: PALETTE.cyan, material: 'concrete', lit: 0.55, balconies: true, glow: 0xffa0f0, crowd: 0.6 },
+  apartment: { wall: 0x4a4e6a, trim: 0x1c1e30, accent: PALETTE.cyan, accent2: 0xffe45e, material: 'concrete', lit: 0.45, balconies: true, glow: 0xffe9a0, crowd: 0.85 },
+  tower: { wall: 0x2a3050, trim: 0x10142a, accent: PALETTE.magenta, accent2: PALETTE.cyan, material: 'glass', lit: 0.5, balconies: false, glow: 0xa0e8ff, crowd: 0.5, glass1: 0x7a68d8, glass2: 0x1a1a5a },
+  corp: { wall: 0x1f5a6a, trim: 0x0c2630, accent: PALETTE.cyan, accent2: PALETTE.magenta, material: 'glass', lit: 0.55, balconies: false, glow: 0xffe9a0, crowd: 0.3, glass1: 0x8adcf8, glass2: 0x1f6a9a },
+  gate: { wall: 0x3a3a46, trim: 0x15151c, accent: PALETTE.magenta, accent2: PALETTE.cyan, material: 'concrete', lit: 0, balconies: false, glow: 0xff5a5a, crowd: 0 },
 };
 
 const SIGN_BG = 0x120c32;
@@ -247,7 +246,7 @@ function windows(b: PixelBuffer, r: Rng, st: Style, x0: number, x1: number, top:
   }
 }
 
-function glassSlab(b: PixelBuffer, r: Rng, st: Style, x0: number, x1: number, y0: number, y1: number, bottom: number): void {
+function glassSlab(b: PixelBuffer, r: Rng, st: Style, kind: BuildingKind, x0: number, x1: number, y0: number, y1: number, bottom: number): void {
   const g1 = st.glass1 ?? st.wall;
   const g2 = st.glass2 ?? st.wall;
   const w = x1 - x0;
@@ -258,18 +257,40 @@ function glassSlab(b: PixelBuffer, r: Rng, st: Style, x0: number, x1: number, y0
   const mw = 12;
   const bodyTop = y0 + 12;
   for (let y = bodyTop; y + fh <= bottom; y += fh) {
+    const idx = (y - bodyTop) / fh;
     for (let x = x0 + 4; x + mw <= x1 - 12; x += mw) {
       if (r.next() < st.lit) {
         const col = r.pick([0xffe9a0, 0xffd070, st.accent, st.accent2, 0xcff8ff]);
         b.rect(x + 1, y + 1, mw - 2, fh - sp - 2, (px, py, _nx, ny) => mix(col, g2, 0.38 + 0.4 * ((ny + 1) / 2) + (bayer(px, py) - 0.5) * 0.08));
       }
     }
-    b.rect(x0, y + fh - sp, w - 8, sp, mix(g2, DEEP, 0.45));
-    b.rect(x0, y + fh - sp, w - 8, 1, mix(g1, 0xffffff, 0.35));
-    if (((y - bodyTop) / fh) % 3 === 2) b.rect(x0, y + fh - 2, w - 8, 1, st.accent);
+    if (idx % 6 === 5) {
+      b.rect(x0, y + 1, w - 8, fh - 2, mix(g2, DEEP, 0.55));
+      b.rect(x0, y + 3, w - 8, 1, st.accent);
+      b.rect(x0, y + fh - 4, w - 8, 1, st.accent2);
+      for (let vx = x0 + 6; vx < x1 - 14; vx += 8) b.rect(vx, y + 7, 5, 3, DEEP);
+    } else {
+      b.rect(x0, y + fh - sp, w - 8, sp, mix(g2, DEEP, 0.45));
+      b.rect(x0, y + fh - sp, w - 8, 1, mix(g1, 0xffffff, 0.35));
+      if (idx % 3 === 2) b.rect(x0, y + fh - 2, w - 8, 1, st.accent);
+    }
   }
   for (let x = x0 + 4, i = 0; x <= x1 - 12; x += mw, i++) {
     b.rect(x, bodyTop, 1, Math.max(0, bottom - bodyTop), i % 4 === 0 ? mix(st.accent, 0xffffff, 0.35) : mix(g1, 0xffffff, 0.4));
+  }
+  if (kind === 'corp') {
+    const dc = mix(g1, 0xffffff, 0.55);
+    for (let y = bodyTop; y + fh * 3 <= bottom; y += fh * 3) {
+      for (let x = x0 + 4; x + 36 <= x1 - 12; x += 36) {
+        b.line(x, y, x + 36, y + fh * 3, dc);
+        b.line(x + 36, y, x, y + fh * 3, dc);
+      }
+    }
+  }
+  if (kind === 'tower') {
+    const sx = x0 + Math.floor((w - 8) / 2);
+    b.rect(sx, bodyTop, 2, Math.max(0, bottom - bodyTop), st.accent);
+    glowAround(b, sx, bodyTop, 2, Math.max(0, bottom - bodyTop), st.accent, 4);
   }
   for (let y = y0 + 10; y < bottom; y++) {
     for (let x = x0; x < x1 - 8; x++) {
@@ -337,7 +358,7 @@ function details(b: PixelBuffer, r: Rng, st: Style, spec: BuildingSpec, x0: numb
 
 function drawSlab(b: PixelBuffer, r: Rng, st: Style, spec: BuildingSpec, x0: number, x1: number, y0: number, y1: number, winBottom: number, detailBottom: number): void {
   if (st.material === 'glass') {
-    glassSlab(b, r, st, x0, x1, y0, y1, winBottom);
+    glassSlab(b, r, st, spec.kind, x0, x1, y0, y1, winBottom);
     details(b, r, st, spec, x0, x1, y0 + 12, detailBottom);
     return;
   }
@@ -367,6 +388,17 @@ function drawSlab(b: PixelBuffer, r: Rng, st: Style, spec: BuildingSpec, x0: num
   b.rect(x0, y0 + 8, w, 1, wall[4]!);
   b.rect(x0, y0 + 9, w, 1, DEEP);
   windows(b, r, st, x0, x1, y0 + 18, winBottom);
+  if (w >= 96) {
+    b.rect(x0 + 1, y0 + 10, 5, Math.max(0, winBottom - y0), shadeFill(RAMPS.metal));
+    b.rect(x1 - 11, y0 + 10, 3, Math.max(0, winBottom - y0), shadeFill(RAMPS.metal));
+  }
+  for (let k = 3; ; k += 4) {
+    const by = y0 + 18 + 32 * k + 21;
+    if (by + 8 > winBottom) break;
+    b.rect(x0, by, w - 8, 8, mix(st.wall, DEEP, 0.55));
+    b.rect(x0, by + 1, w - 8, 1, st.accent);
+    for (let vx = x0 + 6; vx < x1 - 14; vx += 7) b.rect(vx, by + 4, 4, 2, DEEP);
+  }
   details(b, r, st, spec, x0, x1, y0 + 12, detailBottom);
 }
 
@@ -438,31 +470,10 @@ export function drawBuilding(spec: BuildingSpec): PixelBuffer {
   }
 
   const glass = st.material === 'glass';
-  const tall = spec.h >= 7 && st.tiers;
-  const snap = (v: number) => Math.round(v / 8) * 8;
-  const baseY = tall ? TOP_Y + snap((H - TOP_Y) * 0.55) : TOP_Y;
   const gy = H - GROUND;
-  let topX0 = 0;
-  let topX1 = W;
 
-  if (tall) {
-    const shift = (r.int(3) - 1) * 8;
-    const inset1 = Math.max(8, snap(W * 0.12));
-    const inset2 = Math.max(16, snap(W * 0.26));
-    let cx0 = Math.max(0, inset2 + shift);
-    let cx1 = Math.min(W, W - inset2 + shift);
-    if (cx1 - cx0 < 48) {
-      cx0 = inset2;
-      cx1 = W - inset2;
-    }
-    const midY = TOP_Y + snap((H - TOP_Y) * 0.28);
-    drawSlab(b, r, st, spec, cx0, cx1, TOP_Y, H, midY - 6, midY - 4);
-    drawSlab(b, r, st, spec, inset1, Math.min(W, W - inset1 + shift), midY, H, baseY - 6, baseY - 4);
-    topX0 = cx0;
-    topX1 = cx1;
-  }
-  drawSlab(b, r, st, spec, 0, W, baseY, H, glass ? gy - 6 : gy - 16, gy - 4);
-  rooftop(b, r, st, spec, topX0, topX1);
+  drawSlab(b, r, st, spec, 0, W, TOP_Y, H, glass ? gy - 6 : gy - 16, gy - 4);
+  rooftop(b, r, st, spec, 0, W);
 
   const metal = shadeFill(RAMPS.metal);
   const awY = gy + 2;
@@ -545,10 +556,11 @@ export function drawBuilding(spec: BuildingSpec): PixelBuffer {
       break;
     case 'corp': {
       const ex = Math.floor(W / 2);
-      b.ellipse(ex, baseY + 40, 14, 14, shadeFill(makeRamp(st.accent)));
-      b.ellipse(ex, baseY + 40, 8, 8, SIGN_BG);
-      b.rect(ex - 2, baseY + 34, 4, 12, st.accent);
-      glowAround(b, ex - 14, baseY + 26, 28, 28, st.accent, 5);
+      const ey = gy - 46;
+      b.ellipse(ex, ey, 14, 14, shadeFill(makeRamp(st.accent)));
+      b.ellipse(ex, ey, 8, 8, SIGN_BG);
+      b.rect(ex - 2, ey - 6, 4, 12, st.accent);
+      glowAround(b, ex - 14, ey - 14, 28, 28, st.accent, 5);
       break;
     }
     default:

@@ -1,13 +1,14 @@
 # Changelog
 
+## 0.6.3 - Graphics A2c
+- Buildings are straight-sided again (no stepped tiers).
+- New facade designs: diagrid bracing on corp glass towers, neon spine on residential glass towers, mechanical belt bands with vents, edge piers on wide concrete buildings.
+
 ## 0.6.2 - Graphics A2b
-- Removed the black backdrop behind buildings; sprites are transparent and the street shows behind setbacks.
-- New glass curtain-wall corp towers: tinted glass with sky gradient, spandrel bands, mullion grid, LED floor strips, diagonal glare, lit offices, glass lobby with canopy, rooftop hologram rings and spires.
-- Smoked-glass residential towers with neon fins.
-- Denser cyberpunk signage: stacked neon plaques, holographic ad panels, billboards, blade signs, cables with beads, steam vents.
+- Transparent building sprites, glass curtain-wall corp towers, smoked-glass towers, denser neon signage, holo ads, cables, steam.
 
 ## 0.6.1 - Graphics A2
-- Stepped tiers, roof clutter, pipes, fire escapes, scaffolding, neon spill.
+- Roof clutter, pipes, fire escapes, scaffolding, neon spill.
 
 ## 0.6.0 - Graphics A
 - Midway doubled to 80x52, building generator, street variety, props, decorate tabs.
