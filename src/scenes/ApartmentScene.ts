@@ -11,6 +11,7 @@ import {
   FURNITURE,
   ITEM_COLORS,
   WALL_COLORS,
+  WALL_STYLE_COUNT,
   type FurnitureKind,
 } from '../data/furniture';
 import { Player } from '../entities/Player';
@@ -21,7 +22,7 @@ import { getSave, persist } from '../save/session';
 import { DecoratePanel } from '../ui/DecoratePanel';
 import { Hud } from '../ui/Hud';
 import { bakeGround } from '../world/groundRenderer';
-import { DOOR_TX, ROOM_H, buildRoomMap, canPlace, itemAt, roomMakers } from '../world/home';
+import { DOOR_TX, ROOM_H, buildRoomMap, canPlace, decorateRoom, itemAt, roomMakers } from '../world/home';
 import { findPath } from '../world/pathfinding';
 import { TILE_SIZE } from '../world/WorldMap';
 
@@ -80,8 +81,8 @@ export function createApartmentScene(ctx: GameContext): Scene {
 
   const rebuild = () => {
     map = buildRoomMap(home);
-    const key = `room:${home.floorStyle}:${home.floorColor}:${home.wallColor}`;
-    ground.texture = cache.getFromCanvas(key, () => bakeGround(map, roomMakers(home)));
+    const key = `room:${home.floorStyle}:${home.floorColor}:${home.wallColor}:${home.wallStyle ?? 0}`;
+    ground.texture = cache.getFromCanvas(key, () => bakeGround(map, roomMakers(home), decorateRoom));
     for (const sp of itemSprites) {
       world.removeChild(sp);
       sp.destroy();
@@ -179,6 +180,11 @@ export function createApartmentScene(ctx: GameContext): Scene {
     },
     onWallColor: () => {
       home.wallColor = cycle(WALL_COLORS, home.wallColor);
+      rebuild();
+      persist();
+    },
+    onWallStyle: () => {
+      home.wallStyle = ((home.wallStyle ?? 0) + 1) % WALL_STYLE_COUNT;
       rebuild();
       persist();
     },

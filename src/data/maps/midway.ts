@@ -21,13 +21,10 @@ export const MIDWAY_ROADS: RoadSpec[] = [
   { orient: 'v', at: 59, thick: 3 },
 ];
 
+// Only two covers, both on the central avenue.
 export const MIDWAY_MANHOLES: Array<[number, number]> = [
   [14, 29],
-  [46, 28],
   [66, 29],
-  [30, 13],
-  [70, 46],
-  [8, 46],
 ];
 
 // Central plaza: the middle avenue stops here so the square is one open block.
@@ -142,7 +139,7 @@ const PROPS: PropRow[] = [
   ['trash', 9, 16],
   ['trash', 65, 33],
   ['trash', 76, 34],
-  ['trash', 19, 38],
+  ['trash', 22, 38],
   ['crates', 14, 26],
   ['crates', 45, 44],
   ['crates', 77, 26],

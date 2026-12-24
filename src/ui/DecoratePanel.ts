@@ -10,6 +10,7 @@ export interface DecorateHandlers {
   onFloorStyle(): void;
   onFloorColor(): void;
   onWallColor(): void;
+  onWallStyle(): void;
 }
 
 type Tab = 'furniture' | 'decor' | 'room';
@@ -57,6 +58,7 @@ export class DecoratePanel {
       this.content.append(
         btn('Floor style', () => this.h.onFloorStyle()),
         btn('Floor tint', () => this.h.onFloorColor()),
+        btn('Wall style', () => this.h.onWallStyle()),
         btn('Wall tint', () => this.h.onWallColor()),
       );
       return;

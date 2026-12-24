@@ -1,4 +1,4 @@
-import { drawDoor, drawRoomFloor, drawRoomWall } from '../art/tiles/interior';
+import { drawCityWindow, drawDoor, drawRoomFloor, drawRoomWall } from '../art/tiles/interior';
 import { FURNITURE, type FurnitureKind } from '../data/furniture';
 import type { HomeItem, HomeLayout } from '../save/saveGame';
 import type { TileMakers } from './groundRenderer';
@@ -33,11 +33,17 @@ export function buildRoomMap(home: HomeLayout): WorldMap {
 }
 
 export function roomMakers(home: HomeLayout): TileMakers {
+  const wallStyle = home.wallStyle ?? 0;
   return {
     floor: { variants: 2, draw: (seed) => drawRoomFloor(home.floorStyle, home.floorColor, seed) },
-    roomwall: { variants: 1, draw: (seed) => drawRoomWall(home.wallColor, seed) },
+    roomwall: { variants: 1, draw: (seed) => drawRoomWall(home.wallColor, seed, wallStyle) },
     door: { variants: 1, draw: drawDoor },
   };
+}
+
+// Windows with a night city view, painted on the back wall above the posters.
+export function decorateRoom(ctx: CanvasRenderingContext2D): void {
+  [40, 168, 296].forEach((x, i) => ctx.drawImage(drawCityWindow(i + 1).toCanvas(), x, 3));
 }
 
 const covers = (item: HomeItem, tx: number, ty: number): boolean => {

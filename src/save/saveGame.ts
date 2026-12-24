@@ -16,6 +16,7 @@ export interface HomeLayout {
   floorStyle: number;
   floorColor: number;
   wallColor: number;
+  wallStyle?: number;
   items: HomeItem[];
   nextId: number;
 }
@@ -72,6 +73,7 @@ export function defaultHome(): HomeLayout {
     floorStyle: 0,
     floorColor: 0x2b2848,
     wallColor: 0x3a2f6e,
+    wallStyle: 0,
     nextId: 100,
     items: [
       { id: 'i1', kind: 'bed', tx: 1, ty: 2, color: m },

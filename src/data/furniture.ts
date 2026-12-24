@@ -29,3 +29,4 @@ export const ITEM_COLORS: number[] = [PALETTE.magenta, PALETTE.cyan, 0xffe45e, 0
 export const FLOOR_COLORS: number[] = [0x2b2848, 0x3a3560, 0x4a2f4a, 0x24424a, 0x3a3a3f, 0x1b1030];
 export const WALL_COLORS: number[] = [0x3a2f6e, 0x5a1f4f, 0x1f4a55, 0x2a2f5a, 0x3a3a3f, 0x6a2a3a];
 export const FLOOR_STYLE_COUNT = 3;
+export const WALL_STYLE_COUNT = 4;

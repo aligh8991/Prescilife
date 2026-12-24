@@ -32,10 +32,6 @@ export function drawAsphaltFancy(seed: number): PixelBuffer {
   } else if (kind === 10) {
     b.ellipse(16, 16, 11, 7, (px, py) => (bayer(px, py) > 0.45 ? R[0]! : R[1]!));
     for (let i = 0; i < 6; i++) b.set(8 + r.int(16), 12 + r.int(8), mix(R[1]!, 0x9b5cff, 0.5));
-  } else if (kind === 11) {
-    b.rect(8, 10, 16, 12, R[0]!);
-    for (let i = 0; i < 5; i++) b.rect(9 + i * 3, 10, 1, 12, R[3]!);
-    b.rect(8, 10, 16, 1, R[3]!);
   }
   return b;
 }
@@ -55,9 +51,6 @@ export function drawPavementFancy(seed: number): PixelBuffer {
   const kind = seed % 10;
   if (kind === 6) {
     for (let i = 0; i < 6; i++) b.set(r.int(32), r.int(32), mix(R[2]!, 0xffffff, 0.35));
-  } else if (kind === 7) {
-    b.rect(10, 12, 12, 8, R[0]!);
-    for (let i = 0; i < 4; i++) b.rect(11 + i * 3, 12, 1, 8, R[3]!);
   } else if (kind === 8) {
     b.ellipse(16, 16, 10, 8, (x, y) => (bayer(x, y) > 0.6 ? mix(R[2]!, RAMPS.cyan[2]!, 0.25) : R[2]!));
   } else if (kind === 9) {

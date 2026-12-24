@@ -1,8 +1,12 @@
 # Changelog
 
+## 0.8.1 - Graphics B1b
+- Apartment: four wall styles (Panels, Brick, Tech, Stripes) with a Wall style button in the Room tab, and three windows with a night city view on the back wall.
+- Characters: collars, hems, pockets, cuffs, boot soles, eyebrows, eye glints, lips and a soft shadow under the feet.
+- Streets: removed the drain-grate tiles and cut manhole covers to two on the avenue; moved a trash can off the road.
+
 ## 0.8.0 - Graphics B1a
-- Settings: new Camera zoom button (Close / Default / Wide) for the city view; saved between sessions.
-- Furniture redrawn chunkier with top faces, side shading, rim light and contact shadows (bed, desk with glowing monitor, couch, lamp, plant, fridge, rug, poster).
+- Camera zoom button in Settings; chunky 2.5D furniture with contact shadows.
 
 ## 0.7.2 - Layout fixes
 - Camera closer by default, whole plaza block, two-rank south blocks, Juno patrols the sidewalk.
@@ -10,17 +14,8 @@
 ## 0.7.1 - Manhattan blocks
 - Ordered grid with filled blocks, zones and plaza.
 
-## 0.6.3 - Graphics A2c
-- Straight-sided buildings with diagrid, spine, belt bands and piers.
-
-## 0.6.2 - Graphics A2b
-- Transparent building sprites, glass corp towers, denser signage.
-
-## 0.6.1 - Graphics A2
-- Roof clutter, pipes, fire escapes, scaffolding, neon spill.
-
-## 0.6.0 - Graphics A
-- Midway doubled to 80x52, building generator, street variety, props, decorate tabs.
+## 0.6.0 - Graphics A to A2c
+- 80x52 Midway, building generator, glass towers, signage and facades.
 
 ## 0.5.0 - Milestone 5
 - Day clock, five NPCs with schedules and dialogue.
