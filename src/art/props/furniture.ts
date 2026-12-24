@@ -52,7 +52,7 @@ function desk(color: number): PixelBuffer {
   const b = new PixelBuffer(64, 48);
   const m = RAMPS.metal;
   box(b, 12, 2, 40, 21, m);
-  b.rect(14, 4, 36, 15, (x, y, _nx, ny) => mix(mix(SCREEN, color, 0.35), SCREEN, (ny + 1) / 2 * 0.7));
+  b.rect(14, 4, 36, 15, (_x, _y, _nx, ny) => mix(mix(SCREEN, color, 0.35), SCREEN, ((ny + 1) / 2) * 0.7));
   for (let y = 5; y < 18; y += 2) b.rect(14, y, 36, 1, mix(SCREEN, color, 0.5));
   b.rect(17, 7, 12, 1, mix(color, 0xffffff, 0.6));
   b.rect(17, 10, 8, 1, mix(color, 0xffffff, 0.4));
@@ -119,12 +119,13 @@ function lamp(color: number): PixelBuffer {
 function plant(color: number): PixelBuffer {
   const b = new PixelBuffer(32, 48);
   const leaf = makeRamp(0x2fbf6a);
+  const potShade = shadeFill(RAMPS.slab);
   for (let y = 33; y < 44; y++) {
     const half = 8 - Math.floor((y - 33) / 4);
-    b.rect(16 - half, y, half * 2, 1, shadeFill(RAMPS.slab)(16 - half, y, 0, (y - 33) / 5 - 1));
+    b.rect(16 - half, y, half * 2, 1, potShade(16 - half, y, 0, (y - 33) / 5 - 1));
   }
   b.rect(7, 31, 18, 4, RAMPS.slab[3]!);
-  b.ellipse(16, 32, 7, 2, mix(0x2a1a14, 0x000000, 0.2));
+  b.ellipse(16, 32, 7, 2, 0x22140f);
   b.ellipse(16, 20, 11, 12, shadeFill(leaf));
   b.ellipse(8, 25, 6, 8, shadeFill(leaf));
   b.ellipse(24, 25, 6, 8, shadeFill(leaf));
